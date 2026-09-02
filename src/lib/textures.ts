@@ -1,0 +1,201 @@
+import * as THREE from "three";
+
+/* ------------------------------------------------------------------ */
+/* Tiny deterministic value-noise                                      */
+/* ------------------------------------------------------------------ */
+
+function hash(x: number, y: number, seed: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function smooth(t: number) {
+  return t * t * (3 - 2 * t);
+}
+
+function valueNoise(x: number, y: number, seed: number) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const a = hash(xi, yi, seed);
+  const b = hash(xi + 1, yi, seed);
+  const c = hash(xi, yi + 1, seed);
+  const d = hash(xi + 1, yi + 1, seed);
+  const u = smooth(xf);
+  const v = smooth(yf);
+  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+}
+
+export function fbm(x: number, y: number, seed = 1, octaves = 5) {
+  let amp = 0.5;
+  let freq = 1;
+  let sum = 0;
+  let norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * valueNoise(x * freq, y * freq, seed + i * 13);
+    norm += amp;
+    amp *= 0.5;
+    freq *= 2.1;
+  }
+  return sum / norm;
+}
+
+function mix(a: number[], b: number[], t: number) {
+  return [a[0]! + (b[0]! - a[0]!) * t, a[1]! + (b[1]! - a[1]!) * t, a[2]! + (b[2]! - a[2]!) * t];
+}
+
+function rgb(hex: string) {
+  const c = new THREE.Color(hex);
+  return [c.r * 255, c.g * 255, c.b * 255];
+}
+
+export type SurfaceStyle = "rocky" | "terran" | "gas" | "ice" | "lava" | "ocean" | "cloud";
+
+export type SurfaceOptions = {
+  style: SurfaceStyle;
+  base: string;
+  accent: string;
+  seed?: number;
+  water?: number; // 0..1 for terran / ocean
+  size?: number;
+};
+
+const cache = new Map<string, THREE.CanvasTexture>();
+
+/** Procedural equirectangular planet surface. Cached by option signature. */
+export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
+  const key = JSON.stringify(opts);
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const w = opts.size ?? 512;
+  const h = w / 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+  const base = rgb(opts.base);
+  const accent = rgb(opts.accent);
+  const seed = opts.seed ?? 7;
+  const water = opts.water ?? 0.62;
+
+  for (let y = 0; y < h; y++) {
+    const lat = y / h; // 0 pole .. 1 pole
+    const polar = Math.abs(lat - 0.5) * 2;
+    for (let x = 0; x < w; x++) {
+      const u = (x / w) * 8;
+      const v = (y / h) * 4;
+      let n = fbm(u, v, seed, 5);
+      let col: number[];
+      let alpha = 255;
+
+      switch (opts.style) {
+        case "gas": {
+          const bands = Math.sin(lat * Math.PI * 14 + fbm(u * 0.6, v * 3, seed) * 4);
+          const t = 0.5 + bands * 0.35 + (n - 0.5) * 0.25;
+          col = mix(accent, base, Math.min(1, Math.max(0, t)));
+          break;
+        }
+        case "ice": {
+          const t = 0.4 + n * 0.5 + polar * 0.25;
+          col = mix(accent, base, Math.min(1, t));
+          break;
+        }
+        case "lava": {
+          const cracks = Math.pow(1 - Math.abs(n - 0.5) * 2, 6);
+          col = mix(base, accent, cracks);
+          break;
+        }
+        case "ocean": {
+          const t = n * 0.6 + 0.2;
+          col = mix(base, accent, t);
+          break;
+        }
+        case "terran": {
+          const land = n + polar * 0.12;
+          if (land < water) {
+            col = mix([12, 34, 78], [26, 74, 150], n / Math.max(0.001, water));
+          } else {
+            const g = (land - water) / Math.max(0.001, 1 - water);
+            col = mix(rgb("#3f7a48"), rgb("#b39869"), Math.min(1, g * 1.4));
+          }
+          if (polar > 0.82) col = mix(col, [235, 242, 250], (polar - 0.82) / 0.18);
+          break;
+        }
+        case "cloud": {
+          const c = Math.pow(Math.max(0, fbm(u * 1.4, v * 1.4, seed + 3, 5) - 0.42) * 2.6, 1.3);
+          col = [255, 255, 255];
+          alpha = Math.min(255, c * 255);
+          break;
+        }
+        default: {
+          n = fbm(u * 1.6, v * 1.6, seed, 6);
+          const craters = Math.pow(1 - Math.abs(n - 0.55) * 3, 4);
+          col = mix(base, accent, Math.min(1, n * 0.8 + craters * 0.4));
+          if (polar > 0.9) col = mix(col, [230, 235, 240], (polar - 0.9) / 0.1);
+        }
+      }
+
+      const i = (y * w + x) * 4;
+      img.data[i] = col[0]!;
+      img.data[i + 1] = col[1]!;
+      img.data[i + 2] = col[2]!;
+      img.data[i + 3] = alpha;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  cache.set(key, tex);
+  return tex;
+}
+
+/** Radial ring texture for Saturn-like systems. */
+export function ringTexture(color = "#e0c48c"): THREE.CanvasTexture {
+  const key = `ring:${color}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const w = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = 1;
+  const ctx = canvas.getContext("2d")!;
+  const c = rgb(color);
+  for (let x = 0; x < w; x++) {
+    const t = x / w;
+    const gap1 = Math.abs(t - 0.62) < 0.03 ? 0.1 : 1;
+    const gap2 = Math.abs(t - 0.38) < 0.015 ? 0.35 : 1;
+    const grain = 0.55 + fbm(t * 60, 0.5, 11, 4) * 0.6;
+    const a = Math.min(1, grain * gap1 * gap2) * (t < 0.08 || t > 0.98 ? 0 : 1);
+    ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    ctx.fillRect(x, 0, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cache.set(key, tex);
+  return tex;
+}
+
+/** Soft radial glow sprite used for stars, coronae and nebula puffs. */
+export function glowTexture(inner = "#ffffff", outer = "#ff9a3c"): THREE.CanvasTexture {
+  const key = `glow:${inner}:${outer}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const s = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = s;
+  const ctx = canvas.getContext("2d")!;
+  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, inner);
+  g.addColorStop(0.25, outer);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cache.set(key, tex);
+  return tex;
+}
