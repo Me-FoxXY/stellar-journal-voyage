@@ -32,11 +32,12 @@ export function rankFor(xp: number) {
   RANKS.forEach((r, i) => {
     if (xp >= r.xp) idx = i;
   });
+  const current = RANKS[idx]!;
   const next = RANKS[idx + 1];
   return {
-    name: RANKS[idx].name,
+    name: current.name,
     level: idx + 1,
-    progress: next ? (xp - RANKS[idx].xp) / (next.xp - RANKS[idx].xp) : 1,
+    progress: next ? (xp - current.xp) / (next.xp - current.xp) : 1,
     next: next?.name ?? null,
   };
 }
