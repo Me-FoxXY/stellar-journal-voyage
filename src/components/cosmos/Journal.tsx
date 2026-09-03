@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { BODIES, TOTAL_CATALOGUE, type Category } from "@/data/celestial";
+import { useCosmos } from "@/store/cosmos";
+import { Meter, Panel } from "./ui";
+
+const CATEGORIES: (Category | "ALL")[] = ["ALL", "STARS", "PLANETS", "MOONS", "GALAXIES", "NEBULAE", "EXTREME"];
+
+export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: (id: string) => void }) {
+  const discovered = useCosmos((s) => s.discovered);
+  const [cat, setCat] = useState<Category | "ALL">("ALL");
+  const list = BODIES.filter((b) => cat === "ALL" || b.category === cat);
+
+  return (
+    <Panel
+      title="Cosmic Journal"
+      subtitle={`${discovered.length} of ${TOTAL_CATALOGUE} objects catalogued`}
+      onClose={onClose}
+      wide
+    >
+      <div className="mb-6">
+        <Meter value={discovered.length / TOTAL_CATALOGUE} />
+      </div>
+
+      <div className="mb-6 flex flex-wrap gap-2">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            onClick={() => setCat(c)}
+            className={`label-mono border px-3 py-2 transition-colors ${
+              cat === c ? "border-primary text-foreground" : "border-border hover:border-primary/60"
+            }`}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((b) => {
+          const found = discovered.includes(b.id);
+          return (
+            <button
+              key={b.id}
+              disabled={!found}
+              onClick={() => {
+                onTravel(b.id);
+                onClose();
+              }}
+              className={`group relative overflow-hidden border p-4 text-left transition-all ${
+                found ? "border-border hover:border-primary/70" : "border-border/50 opacity-45"
+              }`}
+            >
+              <div
+                className="absolute -right-6 -top-6 h-16 w-16 rounded-full blur-xl"
+                style={{ background: found ? b.color : "transparent", opacity: 0.5 }}
+              />
+              <div
+                className="h-8 w-8 rounded-full"
+                style={{
+                  background: found ? `radial-gradient(circle at 35% 30%, ${b.accent}, ${b.color})` : "var(--muted)",
+                }}
+              />
+              <div className="mt-3 text-sm tracking-[0.18em] text-foreground">
+                {found ? b.name.toUpperCase() : "UNIDENTIFIED"}
+              </div>
+              <div className="label-mono mt-1">{found ? b.type : b.unlock}</div>
+              {found && (
+                <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{b.description}</p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}

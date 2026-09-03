@@ -1,0 +1,58 @@
+import { BY_ID } from "@/data/celestial";
+import { MISSIONS, useCosmos } from "@/store/cosmos";
+import { Meter, Panel } from "./ui";
+
+function progressFor(id: string, discovered: string[]) {
+  switch (id) {
+    case "visit-jupiter":
+      return discovered.includes("jupiter") ? 1 : 0;
+    case "three-moons":
+      return discovered.filter((d) => BY_ID[d]?.category === "MOONS").length;
+    case "red-giant":
+      return discovered.some((d) => BY_ID[d]?.type.includes("Supergiant") || BY_ID[d]?.type.includes("Red")) ? 1 : 0;
+    case "nebula":
+      return discovered.filter((d) => BY_ID[d]?.category === "NEBULAE").length ? 1 : 0;
+    case "neutron-star":
+      return discovered.some((d) => BY_ID[d]?.type.includes("Neutron")) ? 1 : 0;
+    default:
+      return 0;
+  }
+}
+
+export function Missions({ onClose }: { onClose: () => void }) {
+  const { discovered, missions, completeMission } = useCosmos();
+
+  return (
+    <Panel title="Mission Log" subtitle={`${missions.length} of ${MISSIONS.length} objectives complete`} onClose={onClose} wide>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {MISSIONS.map((m) => {
+          const done = missions.includes(m.id);
+          const raw = m.id === "habitable-world" ? (done ? 1 : 0) : progressFor(m.id, discovered);
+          const ratio = done ? 1 : Math.min(1, raw / m.target);
+          const claimable = !done && ratio >= 1;
+          if (claimable) completeMission(m.id, m.xp);
+          return (
+            <div
+              key={m.id}
+              className={`border p-5 transition-colors ${done ? "border-primary/60" : "border-border"}`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="text-sm tracking-[0.22em] text-foreground">{m.title}</div>
+                <div className="label-mono whitespace-nowrap" style={{ color: done ? "var(--amber)" : undefined }}>
+                  +{m.xp} XP
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{m.brief}</p>
+              <div className="mt-5">
+                <Meter value={ratio} tone={done ? "amber" : "primary"} />
+                <div className="label-mono mt-2">
+                  {done ? "Objective complete" : `${Math.min(raw, m.target)} / ${m.target}`}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}
