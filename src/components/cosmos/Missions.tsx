@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BY_ID } from "@/data/celestial";
 import { MISSIONS, useCosmos } from "@/store/cosmos";
 import { Meter, Panel } from "./ui";
@@ -22,6 +23,13 @@ function progressFor(id: string, discovered: string[]) {
 export function Missions({ onClose }: { onClose: () => void }) {
   const { discovered, missions, completeMission } = useCosmos();
 
+  useEffect(() => {
+    MISSIONS.forEach((m) => {
+      if (missions.includes(m.id) || m.id === "habitable-world") return;
+      if (progressFor(m.id, discovered) >= m.target) completeMission(m.id, m.xp);
+    });
+  }, [discovered, missions, completeMission]);
+
   return (
     <Panel title="Mission Log" subtitle={`${missions.length} of ${MISSIONS.length} objectives complete`} onClose={onClose} wide>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -29,8 +37,6 @@ export function Missions({ onClose }: { onClose: () => void }) {
           const done = missions.includes(m.id);
           const raw = m.id === "habitable-world" ? (done ? 1 : 0) : progressFor(m.id, discovered);
           const ratio = done ? 1 : Math.min(1, raw / m.target);
-          const claimable = !done && ratio >= 1;
-          if (claimable) completeMission(m.id, m.xp);
           return (
             <div
               key={m.id}
