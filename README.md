@@ -32,7 +32,7 @@ The overall feeling should be:
 
 1. TECHNOLOGY & 3D
 
-Use a modern web stack suitable for Lovable.
+Use a modern web stack.
 
 Prioritize:
 
@@ -1046,16 +1046,6 @@ The emotional progression should be:
 Wonder → Curiosity → Exploration → Discovery → Experimentation → Understanding
 
 Build the experience around that progression.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/07bae428-8c94-4ccb-9da7-3d84404df394).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 

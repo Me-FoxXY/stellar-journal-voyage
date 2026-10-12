@@ -66,7 +66,9 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
     const massScore = Math.max(0, 1 - Math.abs(mass - 1) / 2.2);
     const atmScore = Math.max(0, 1 - Math.abs(atmosphere - 65) / 70);
     const waterScore = Math.max(0, 1 - Math.abs(water - 70) / 80);
-    const score = Math.round((tempScore * 0.4 + massScore * 0.22 + atmScore * 0.2 + waterScore * 0.18) * 100);
+    const score = Math.round(
+      (tempScore * 0.4 + massScore * 0.22 + atmScore * 0.2 + waterScore * 0.18) * 100,
+    );
 
     const verdict =
       score > 80
@@ -118,17 +120,51 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <Slider label="Orbital distance" value={distance} min={0.1} max={5} step={0.05} unit=" AU" onChange={setDistance} />
-          <Slider label="Planet mass" value={mass} min={0.1} max={5} step={0.1} unit=" M⊕" onChange={setMass} />
-          <Slider label="Atmosphere density" value={atmosphere} min={0} max={140} step={1} unit="%" onChange={setAtmosphere} />
-          <Slider label="Water coverage" value={water} min={0} max={100} step={1} unit="%" onChange={setWater} />
+          <Slider
+            label="Orbital distance"
+            value={distance}
+            min={0.1}
+            max={5}
+            step={0.05}
+            unit=" AU"
+            onChange={setDistance}
+          />
+          <Slider
+            label="Planet mass"
+            value={mass}
+            min={0.1}
+            max={5}
+            step={0.1}
+            unit=" M⊕"
+            onChange={setMass}
+          />
+          <Slider
+            label="Atmosphere density"
+            value={atmosphere}
+            min={0}
+            max={140}
+            step={1}
+            unit="%"
+            onChange={setAtmosphere}
+          />
+          <Slider
+            label="Water coverage"
+            value={water}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            onChange={setWater}
+          />
         </div>
 
         <div>
           <div className="relative flex h-56 items-center justify-center overflow-hidden border border-border">
             <div
               className="absolute inset-0"
-              style={{ background: `radial-gradient(circle at 70% 20%, ${star.color}22, transparent 60%)` }}
+              style={{
+                background: `radial-gradient(circle at 70% 20%, ${star.color}22, transparent 60%)`,
+              }}
             />
             <motion.div
               animate={{ rotate: 360 }}
@@ -153,7 +189,9 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             </div>
             <div className="border-l border-border pl-3">
               <div className="label-mono">Gravity</div>
-              <div className="mt-1 text-sm text-foreground">{(mass / Math.pow(mass, 2 / 3)).toFixed(2)} g</div>
+              <div className="mt-1 text-sm text-foreground">
+                {(mass / Math.pow(mass, 2 / 3)).toFixed(2)} g
+              </div>
             </div>
           </div>
 

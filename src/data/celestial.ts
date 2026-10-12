@@ -55,7 +55,8 @@ export const BODIES: CelestialBody[] = [
     type: "Terrestrial Planet",
     category: "PLANETS",
     parent: "Sun",
-    description: "A scorched, airless world of cliffs and craters, locked in a 3:2 spin–orbit resonance.",
+    description:
+      "A scorched, airless world of cliffs and craters, locked in a 3:2 spin–orbit resonance.",
     radiusKm: 2439,
     temperature: "−173 °C to 427 °C",
     distance: "0.39 AU",
@@ -117,7 +118,8 @@ export const BODIES: CelestialBody[] = [
     type: "Natural Satellite",
     category: "MOONS",
     parent: "Earth",
-    description: "A stabiliser for Earth's axial tilt, and the first world beyond our own that humans touched.",
+    description:
+      "A stabiliser for Earth's axial tilt, and the first world beyond our own that humans touched.",
     radiusKm: 1737,
     temperature: "−173 °C to 127 °C",
     distance: "384,400 km from Earth",
@@ -178,7 +180,8 @@ export const BODIES: CelestialBody[] = [
     type: "Volcanic Moon",
     category: "MOONS",
     parent: "Jupiter",
-    description: "The most volcanically active body in the solar system, flexed by Jupiter's tides.",
+    description:
+      "The most volcanically active body in the solar system, flexed by Jupiter's tides.",
     radiusKm: 1821,
     temperature: "−143 °C average",
     distance: "421,700 km from Jupiter",
@@ -314,7 +317,8 @@ export const BODIES: CelestialBody[] = [
     name: "Sirius",
     type: "Binary Star System",
     category: "STARS",
-    description: "The brightest star in Earth's night sky, orbited by a dense white dwarf companion.",
+    description:
+      "The brightest star in Earth's night sky, orbited by a dense white dwarf companion.",
     radiusKm: 1191000,
     temperature: "9,667 °C",
     distance: "8.6 light-years",
@@ -374,7 +378,8 @@ export const BODIES: CelestialBody[] = [
     name: "Crab Pulsar",
     type: "Neutron Star",
     category: "EXTREME",
-    description: "A city-sized stellar corpse sweeping radiation beams across space 30 times a second.",
+    description:
+      "A city-sized stellar corpse sweeping radiation beams across space 30 times a second.",
     radiusKm: 10,
     temperature: "~1,000,000 °C surface",
     distance: "6,500 light-years",

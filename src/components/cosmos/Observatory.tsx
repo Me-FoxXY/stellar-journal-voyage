@@ -7,7 +7,12 @@ export function Observatory({ onClose }: { onClose: () => void }) {
   const rank = rankFor(xp);
 
   return (
-    <Panel title="My Observatory" subtitle={`Rank ${rank.level} · ${rank.name}`} onClose={onClose} wide>
+    <Panel
+      title="My Observatory"
+      subtitle={`Rank ${rank.level} · ${rank.name}`}
+      onClose={onClose}
+      wide
+    >
       <div className="grid gap-8 md:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="flex items-end justify-between">
@@ -61,7 +66,9 @@ export function Observatory({ onClose }: { onClose: () => void }) {
                     className="h-2 w-2 rounded-full"
                     style={{ background: reached ? "var(--amber)" : "var(--border)" }}
                   />
-                  <span className={`text-xs tracking-[0.2em] ${reached ? "text-foreground" : "text-muted-foreground"}`}>
+                  <span
+                    className={`text-xs tracking-[0.2em] ${reached ? "text-foreground" : "text-muted-foreground"}`}
+                  >
                     {i + 1}. {r.name}
                   </span>
                   <span className="label-mono ml-auto">{r.xp} XP</span>

@@ -24,13 +24,26 @@ export function Panel({
     element?.querySelector<HTMLButtonElement>("button")?.focus();
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !element) return;
-      const items = [...element.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select, [tabindex="0"]')];
-      const first = items[0]; const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      const items = [
+        ...element.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select, [tabindex="0"]',
+        ),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     element?.addEventListener("keydown", trap);
-    return () => { element?.removeEventListener("keydown", trap); previous?.focus(); };
+    return () => {
+      element?.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
   }, []);
   return (
     <motion.div
@@ -42,18 +55,35 @@ export function Panel({
     >
       <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" onClick={onClose} />
       <div
-        ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className={`cosmos-panel panel-glass relative flex max-h-[min(86dvh,900px)] w-full flex-col overflow-hidden rounded-lg ${
           wide ? "max-w-5xl" : "max-w-2xl"
         }`}
       >
         <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-6 sm:px-8">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-amber"><Orbit className="size-3.5" /><span className="label-mono text-amber">Observatory / archive</span></div>
-            <h2 id={titleId} className="display-title text-4xl text-foreground">{title}</h2>
+            <div className="mb-3 flex items-center gap-2 text-amber">
+              <Orbit className="size-3.5" />
+              <span className="label-mono text-amber">Observatory / archive</span>
+            </div>
+            <h2 id={titleId} className="display-title text-4xl text-foreground">
+              {title}
+            </h2>
             {subtitle && <p className="label-mono mt-2">{subtitle}</p>}
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close panel" title="Close panel" className="shrink-0 border border-border text-muted-foreground hover:bg-secondary"><X /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="Close panel"
+            title="Close panel"
+            className="shrink-0 border border-border text-muted-foreground hover:bg-secondary"
+          >
+            <X />
+          </Button>
         </header>
         <div className="min-h-0 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">{children}</div>
       </div>
@@ -70,8 +100,15 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export function Meter({ value, tone = "primary" }: { value: number; tone?: "primary" | "amber" | "violet" }) {
-  const color = tone === "amber" ? "var(--amber)" : tone === "violet" ? "var(--violet)" : "var(--primary)";
+export function Meter({
+  value,
+  tone = "primary",
+}: {
+  value: number;
+  tone?: "primary" | "amber" | "violet";
+}) {
+  const color =
+    tone === "amber" ? "var(--amber)" : tone === "violet" ? "var(--violet)" : "var(--primary)";
   return (
     <div className="h-[3px] w-full bg-border/70">
       <motion.div

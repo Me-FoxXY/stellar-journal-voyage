@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import * as THREE from "three";
 import { BODIES, BY_ID, MOONS_OF, SYSTEM_IDS, type CelestialBody } from "@/data/celestial";
 import { glowTexture, ringTexture, surfaceTexture } from "@/lib/textures";
@@ -17,7 +17,17 @@ export function perfTier() {
 
 /* ---------------------------- star field --------------------------- */
 
-function StarLayer({ count, radius, size, speed }: { count: number; radius: number; size: number; speed: number }) {
+function StarLayer({
+  count,
+  radius,
+  size,
+  speed,
+}: {
+  count: number;
+  radius: number;
+  size: number;
+  speed: number;
+}) {
   const ref = useRef<THREE.Points>(null);
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -25,7 +35,9 @@ function StarLayer({ count, radius, size, speed }: { count: number; radius: numb
     const col = new Float32Array(count * 3);
     const c = new THREE.Color();
     for (let i = 0; i < count; i++) {
-      const v = new THREE.Vector3().randomDirection().multiplyScalar(radius * (0.6 + Math.random() * 0.4));
+      const v = new THREE.Vector3()
+        .randomDirection()
+        .multiplyScalar(radius * (0.6 + Math.random() * 0.4));
       pos.set([v.x, v.y, v.z], i * 3);
       const r = Math.random();
       const hue = r < 0.7 ? 0.6 : r < 0.9 ? 0.09 : 0.75;
@@ -72,15 +84,30 @@ export function Starfield({ tier }: { tier: number }) {
 
 /* ----------------------------- nebulae ----------------------------- */
 
-function Nebula({ position, color, scale }: { position: [number, number, number]; color: string; scale: number }) {
+function Nebula({
+  position,
+  color,
+  scale,
+}: {
+  position: [number, number, number];
+  color: string;
+  scale: number;
+}) {
   const tex = useMemo(() => glowTexture("rgba(255,255,255,0.22)", color), [color]);
   const ref = useRef<THREE.Sprite>(null);
   useFrame((s) => {
-    if (ref.current) ref.current.material.opacity = 0.16 + Math.sin(s.clock.elapsedTime * 0.2 + scale) * 0.04;
+    if (ref.current)
+      ref.current.material.opacity = 0.16 + Math.sin(s.clock.elapsedTime * 0.2 + scale) * 0.04;
   });
   return (
     <sprite ref={ref} position={position} scale={[scale, scale * 0.7, 1]}>
-      <spriteMaterial map={tex} transparent opacity={0.18} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <spriteMaterial
+        map={tex}
+        transparent
+        opacity={0.18}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
     </sprite>
   );
 }
@@ -90,18 +117,24 @@ function Nebula({ position, color, scale }: { position: [number, number, number]
 type Registry = Map<string, THREE.Object3D>;
 
 function bodyTexture(b: CelestialBody) {
-  if (b.id === "earth") return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3 });
-  if (b.bands) return surfaceTexture({ style: "gas", base: b.color, accent: b.accent, seed: b.id.length });
+  if (b.id === "earth")
+    return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3 });
+  if (b.bands)
+    return surfaceTexture({ style: "gas", base: b.color, accent: b.accent, seed: b.id.length });
   if (b.id === "europa" || b.id === "uranus" || b.id === "neptune")
     return surfaceTexture({ style: "ice", base: b.color, accent: b.accent, seed: b.id.length + 2 });
-  if (b.id === "io") return surfaceTexture({ style: "lava", base: b.color, accent: b.accent, seed: 9 });
+  if (b.id === "io")
+    return surfaceTexture({ style: "lava", base: b.color, accent: b.accent, seed: 9 });
   return surfaceTexture({ style: "rocky", base: b.color, accent: b.accent, seed: b.id.length + 5 });
 }
 
 function Sun({ registry, onSelect, onHover }: BodyHandlers & { registry: Registry }) {
   const ref = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Sprite>(null);
-  const tex = useMemo(() => surfaceTexture({ style: "lava", base: "#ff7a1a", accent: "#fff0c2", seed: 21 }), []);
+  const tex = useMemo(
+    () => surfaceTexture({ style: "lava", base: "#ff7a1a", accent: "#fff0c2", seed: 21 }),
+    [],
+  );
   const glow = useMemo(() => glowTexture("rgba(255,240,200,0.95)", "rgba(255,140,40,0.35)"), []);
 
   useFrame((s, d) => {
@@ -137,7 +170,13 @@ function Sun({ registry, onSelect, onHover }: BodyHandlers & { registry: Registr
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
       <sprite ref={halo} scale={[16, 16, 1]}>
-        <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.75} />
+        <spriteMaterial
+          map={glow}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          opacity={0.75}
+        />
       </sprite>
       <pointLight intensity={900} distance={400} decay={2} color="#ffd9a0" />
     </group>
@@ -167,7 +206,10 @@ function Body({
   const spin = useRef<THREE.Mesh>(null);
   const tex = useMemo(() => bodyTexture(body), [body]);
   const clouds = useMemo(
-    () => (body.cloudy ? surfaceTexture({ style: "cloud", base: "#fff", accent: "#fff", seed: 17 }) : null),
+    () =>
+      body.cloudy
+        ? surfaceTexture({ style: "cloud", base: "#fff", accent: "#fff", seed: 17 })
+        : null,
     [body.cloudy],
   );
   const size = body.size ?? 0.4;
@@ -215,7 +257,12 @@ function Body({
         {(body.cloudy || body.bands) && (
           <mesh scale={1.14}>
             <sphereGeometry args={[size, 24, 24]} />
-            <meshBasicMaterial color={body.id === "earth" ? "#6ba8ff" : body.color} transparent opacity={0.09} side={THREE.BackSide} />
+            <meshBasicMaterial
+              color={body.id === "earth" ? "#6ba8ff" : body.color}
+              transparent
+              opacity={0.09}
+              side={THREE.BackSide}
+            />
           </mesh>
         )}
 
@@ -223,7 +270,12 @@ function Body({
         {body.rings && (
           <mesh rotation={[-Math.PI / 2.2, 0, 0]}>
             <ringGeometry args={[size * 1.4, size * 2.5, 96]} />
-            <meshBasicMaterial map={ringTexture(body.accent)} transparent side={THREE.DoubleSide} opacity={0.9} />
+            <meshBasicMaterial
+              map={ringTexture(body.accent)}
+              transparent
+              side={THREE.DoubleSide}
+              opacity={0.9}
+            />
           </mesh>
         )}
 
@@ -236,9 +288,16 @@ function Body({
         )}
 
         {hovered === body.id && (
-          <Html center distanceFactor={18} position={[0, size * 2.6, 0]} style={{ pointerEvents: "none" }}>
+          <Html
+            center
+            distanceFactor={18}
+            position={[0, size * 2.6, 0]}
+            style={{ pointerEvents: "none" }}
+          >
             <div className="whitespace-nowrap text-center">
-              <div className="text-[13px] tracking-[0.3em] text-foreground">{body.name.toUpperCase()}</div>
+              <div className="text-[13px] tracking-[0.3em] text-foreground">
+                {body.name.toUpperCase()}
+              </div>
               <div className="text-[9px] tracking-[0.2em] text-muted-foreground">{body.type}</div>
             </div>
           </Html>
@@ -247,7 +306,17 @@ function Body({
         {/* moons */}
         {(MOONS_OF[body.id] ?? []).map((mid) => {
           const m = BY_ID[mid]!;
-          return <Body key={mid} body={m} registry={registry} hovered={hovered} selected={selected} paused={paused} {...handlers} />;
+          return (
+            <Body
+              key={mid}
+              body={m}
+              registry={registry}
+              hovered={hovered}
+              selected={selected}
+              paused={paused}
+              {...handlers}
+            />
+          );
         })}
       </group>
     </group>
@@ -264,17 +333,32 @@ function OrbitPath({ radius }: { radius: number }) {
     return new THREE.BufferGeometry().setFromPoints(p);
   }, [radius]);
   return (
-    <primitive object={new THREE.Line(points, new THREE.LineBasicMaterial({ color: "#5d79c9", transparent: true, opacity: 0.16 }))} />
+    <primitive
+      object={
+        new THREE.Line(
+          points,
+          new THREE.LineBasicMaterial({ color: "#5d79c9", transparent: true, opacity: 0.16 }),
+        )
+      }
+    />
   );
 }
 
 /* --------------------------- camera rig ---------------------------- */
 
-function CameraRig({ registry, focusId, closeUp }: { registry: Registry; focusId: string | null; closeUp: boolean }) {
+function CameraRig({
+  registry,
+  focusId,
+  closeUp,
+}: {
+  registry: Registry;
+  focusId: string | null;
+  closeUp: boolean;
+}) {
   const { camera } = useThree();
   const target = useRef(new THREE.Vector3());
   const desired = useRef(new THREE.Vector3(0, 18, 52));
-  const controls = useRef<any>(null);
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
 
   useFrame((_, d) => {
     const k = 1 - Math.exp(-1.6 * d);
@@ -288,7 +372,10 @@ function CameraRig({ registry, focusId, closeUp }: { registry: Registry; focusId
       const dir = camera.position.clone().sub(target.current);
       if (dir.lengthSq() < 0.0001) dir.set(0, 0.4, 1);
       dir.normalize();
-      desired.current.copy(wp).add(dir.multiplyScalar(dist)).add(new THREE.Vector3(0, size * 0.6, 0));
+      desired.current
+        .copy(wp)
+        .add(dir.multiplyScalar(dist))
+        .add(new THREE.Vector3(0, size * 0.6, 0));
     } else {
       target.current.lerp(new THREE.Vector3(0, 0, 0), k);
       const dir = camera.position.clone().setY(0);

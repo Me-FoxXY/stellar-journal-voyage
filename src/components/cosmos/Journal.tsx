@@ -4,9 +4,23 @@ import { useCosmos } from "@/store/cosmos";
 import { Meter, Panel } from "./ui";
 import { Button } from "@/components/ui/button";
 
-const CATEGORIES: (Category | "ALL")[] = ["ALL", "STARS", "PLANETS", "MOONS", "GALAXIES", "NEBULAE", "EXTREME"];
+const CATEGORIES: (Category | "ALL")[] = [
+  "ALL",
+  "STARS",
+  "PLANETS",
+  "MOONS",
+  "GALAXIES",
+  "NEBULAE",
+  "EXTREME",
+];
 
-export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: (id: string) => void }) {
+export function Journal({
+  onClose,
+  onTravel,
+}: {
+  onClose: () => void;
+  onTravel: (id: string) => void;
+}) {
   const discovered = useCosmos((s) => s.discovered);
   const [cat, setCat] = useState<Category | "ALL">("ALL");
   const list = BODIES.filter((b) => cat === "ALL" || b.category === cat);
@@ -24,7 +38,8 @@ export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: 
 
       <div className="mb-6 flex flex-wrap gap-2">
         {CATEGORIES.map((c) => (
-          <Button variant="ghost"
+          <Button
+            variant="ghost"
             key={c}
             aria-pressed={cat === c}
             onClick={() => setCat(c)}
@@ -41,7 +56,8 @@ export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: 
         {list.map((b) => {
           const found = discovered.includes(b.id);
           return (
-            <Button variant="ghost"
+            <Button
+              variant="ghost"
               key={b.id}
               disabled={!found}
               onClick={() => {
@@ -49,13 +65,17 @@ export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: 
                 onClose();
               }}
               className={`group relative h-auto min-h-40 flex-col items-start justify-start whitespace-normal overflow-hidden rounded-lg border p-5 text-left transition-all ${
-                found ? "border-border hover:border-primary/70" : "border-border/50 bg-muted/20 disabled:opacity-75"
+                found
+                  ? "border-border hover:border-primary/70"
+                  : "border-border/50 bg-muted/20 disabled:opacity-75"
               }`}
             >
               <div
                 className="h-8 w-8 rounded-full"
                 style={{
-                  background: found ? `radial-gradient(circle at 35% 30%, ${b.accent}, ${b.color})` : "var(--muted)",
+                  background: found
+                    ? `radial-gradient(circle at 35% 30%, ${b.accent}, ${b.color})`
+                    : "var(--muted)",
                 }}
               />
               <div className="mt-3 text-sm text-foreground">
@@ -63,7 +83,9 @@ export function Journal({ onClose, onTravel }: { onClose: () => void; onTravel: 
               </div>
               <div className="label-mono mt-1">{found ? b.type : b.unlock}</div>
               {found && (
-                <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{b.description}</p>
+                <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  {b.description}
+                </p>
               )}
             </Button>
           );

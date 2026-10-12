@@ -10,12 +10,48 @@ export type Mission = {
 };
 
 export const MISSIONS: Mission[] = [
-  { id: "visit-jupiter", title: "VISIT JUPITER", brief: "Travel to Jupiter and inspect its cloud bands.", xp: 100, target: 1 },
-  { id: "three-moons", title: "DISCOVER 3 MOONS", brief: "Add three natural satellites to your journal.", xp: 150, target: 3 },
-  { id: "red-giant", title: "FIND A RED GIANT", brief: "Locate a red giant and add it to your journal.", xp: 100, target: 1 },
-  { id: "nebula", title: "FIND A NEBULA", brief: "Record an interstellar cloud of gas and dust.", xp: 120, target: 1 },
-  { id: "neutron-star", title: "DISCOVER A NEUTRON STAR", brief: "Trace a stellar remnant of extreme density.", xp: 180, target: 1 },
-  { id: "habitable-world", title: "BUILD A HABITABLE WORLD", brief: "Design a world scoring above 70% habitability.", xp: 200, target: 1 },
+  {
+    id: "visit-jupiter",
+    title: "VISIT JUPITER",
+    brief: "Travel to Jupiter and inspect its cloud bands.",
+    xp: 100,
+    target: 1,
+  },
+  {
+    id: "three-moons",
+    title: "DISCOVER 3 MOONS",
+    brief: "Add three natural satellites to your journal.",
+    xp: 150,
+    target: 3,
+  },
+  {
+    id: "red-giant",
+    title: "FIND A RED GIANT",
+    brief: "Locate a red giant and add it to your journal.",
+    xp: 100,
+    target: 1,
+  },
+  {
+    id: "nebula",
+    title: "FIND A NEBULA",
+    brief: "Record an interstellar cloud of gas and dust.",
+    xp: 120,
+    target: 1,
+  },
+  {
+    id: "neutron-star",
+    title: "DISCOVER A NEUTRON STAR",
+    brief: "Trace a stellar remnant of extreme density.",
+    xp: 180,
+    target: 1,
+  },
+  {
+    id: "habitable-world",
+    title: "BUILD A HABITABLE WORLD",
+    brief: "Design a world scoring above 70% habitability.",
+    xp: 200,
+    target: 1,
+  },
 ];
 
 export const RANKS = [
@@ -73,7 +109,8 @@ export const useCosmos = create<State>()(
         set((s) => ({ missions: [...s.missions, id], xp: s.xp + xp }));
       },
       toggleSound: () => set((s) => ({ sound: !s.sound })),
-      reset: () => set({ discovered: ["earth", "sun", "moon"], missions: [], xp: 120, pending: null }),
+      reset: () =>
+        set({ discovered: ["earth", "sun", "moon"], missions: [], xp: 120, pending: null }),
     }),
     { name: "cosmic-observatory" },
   ),

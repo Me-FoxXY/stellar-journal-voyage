@@ -10,7 +10,11 @@ function progressFor(id: string, discovered: string[]) {
     case "three-moons":
       return discovered.filter((d) => BY_ID[d]?.category === "MOONS").length;
     case "red-giant":
-      return discovered.some((d) => BY_ID[d]?.type.includes("Supergiant") || BY_ID[d]?.type.includes("Red")) ? 1 : 0;
+      return discovered.some(
+        (d) => BY_ID[d]?.type.includes("Supergiant") || BY_ID[d]?.type.includes("Red"),
+      )
+        ? 1
+        : 0;
     case "nebula":
       return discovered.filter((d) => BY_ID[d]?.category === "NEBULAE").length ? 1 : 0;
     case "neutron-star":
@@ -31,7 +35,12 @@ export function Missions({ onClose }: { onClose: () => void }) {
   }, [discovered, missions, completeMission]);
 
   return (
-    <Panel title="Mission Log" subtitle={`${missions.length} of ${MISSIONS.length} objectives complete`} onClose={onClose} wide>
+    <Panel
+      title="Mission Log"
+      subtitle={`${missions.length} of ${MISSIONS.length} objectives complete`}
+      onClose={onClose}
+      wide
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         {MISSIONS.map((m) => {
           const done = missions.includes(m.id);
@@ -44,7 +53,10 @@ export function Missions({ onClose }: { onClose: () => void }) {
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="text-sm font-medium text-foreground">{m.title}</div>
-                <div className="label-mono whitespace-nowrap" style={{ color: done ? "var(--amber)" : undefined }}>
+                <div
+                  className="label-mono whitespace-nowrap"
+                  style={{ color: done ? "var(--amber)" : undefined }}
+                >
                   +{m.xp} XP
                 </div>
               </div>
