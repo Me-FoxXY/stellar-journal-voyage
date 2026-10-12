@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+import { LoadingScreen } from "@/components/cosmos/LoadingScreen";
 
 const Experience = lazy(() =>
   import("@/components/cosmos/Experience").then((m) => ({ default: m.Experience })),
@@ -24,20 +25,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Fallback() {
-  return (
-    <div className="flex h-screen items-center justify-center bg-background">
-      <div className="label-mono animate-cosmic-pulse">Calibrating telescope…</div>
-    </div>
-  );
-}
-
 function Index() {
   return (
     <main>
       <h1 className="sr-only">Cosmic Observatory — an immersive 3D universe</h1>
-      <ClientOnly fallback={<Fallback />}>
-        <Suspense fallback={<Fallback />}>
+      <ClientOnly fallback={<LoadingScreen />}>
+        <Suspense fallback={<LoadingScreen />}>
           <Experience />
         </Suspense>
       </ClientOnly>

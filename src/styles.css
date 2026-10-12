@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
-@source "../src";
 @import "tw-animate-css";
+@source "../src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -51,9 +51,9 @@
 
 :root {
   --radius: 0.4rem;
-  --background: oklch(0.13 0.022 265);
+  --background: oklch(0.12 0.008 265);
   --foreground: oklch(0.96 0.008 250);
-  --card: oklch(0.17 0.028 265);
+  --card: oklch(0.18 0.014 265);
   --card-foreground: oklch(0.96 0.008 250);
   --popover: oklch(0.16 0.026 265);
   --popover-foreground: oklch(0.96 0.008 250);
@@ -62,7 +62,7 @@
   --secondary: oklch(0.24 0.035 268);
   --secondary-foreground: oklch(0.94 0.01 250);
   --muted: oklch(0.22 0.03 266);
-  --muted-foreground: oklch(0.68 0.03 258);
+  --muted-foreground: oklch(0.74 0.018 258);
   --accent: oklch(0.66 0.16 295);
   --accent-foreground: oklch(0.97 0.01 250);
   --destructive: oklch(0.6 0.2 25);
@@ -104,7 +104,7 @@
 
 @utility label-mono {
   font-size: 0.65rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
@@ -112,7 +112,7 @@
 @utility display-title {
   font-family: var(--font-display);
   font-weight: 300;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 @keyframes cosmic-pulse {
@@ -160,3 +160,37 @@
   border-radius: 99px;
 }
 
+
+:root {
+  --shadow-panel: 0 24px 90px oklch(0.04 0.01 260 / 50%);
+  --entrance-shade: linear-gradient(90deg, oklch(0.08 0.008 260 / 85%), oklch(0.08 0.008 260 / 20%) 65%), linear-gradient(0deg, oklch(0.08 0.008 260 / 90%), transparent 30%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 45%, oklch(0.08 0.008 260 / 70%) 100%);
+}
+.entrance-shade { background: var(--entrance-shade); }
+.entrance-image { object-position: 65% center; }
+.entrance-header { padding: 30px 40px; }
+.entrance-footer { padding: 24px 40px; }
+.entrance-content { left: 9%; top: 48%; transform: translateY(-50%); }
+.entrance-title { font-size: 88px; line-height: 0.96; }
+.calibration-reticle { width: 104px; height: 104px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; outline: 1px dashed var(--border); outline-offset: 12px; }
+.calibration-progress { appearance: none; border: none; background: var(--border); }
+.calibration-progress::-webkit-progress-bar { background: var(--border); }
+.calibration-progress::-webkit-progress-value { background: var(--amber); transition: width 0.6s; }
+.calibration-progress::-moz-progress-bar { background: var(--amber); }
+.status-light { display: inline-block; height: 5px; width: 5px; flex-shrink: 0; border-radius: 50%; background: var(--amber); }
+.observatory-vignette { background: var(--scene-vignette); }
+.cosmos-dock { background: color-mix(in oklab, var(--background) 85%, transparent); box-shadow: var(--shadow-panel); backdrop-filter: blur(24px); }
+.cosmos-panel { box-shadow: var(--shadow-panel); background: color-mix(in oklab, var(--card) 94%, transparent); }
+.cosmos-panel button { letter-spacing: 0; min-height: 36px; border-radius: var(--radius); }
+.cosmos-panel input[type="range"] { accent-color: var(--primary); min-height: 28px; cursor: pointer; }
+.cosmos-panel input[type="text"] { border-radius: var(--radius); min-height: 42px; }
+.cosmos-panel :is(button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@media (max-width: 640px) {
+  .entrance-header { padding: 24px; }
+  .entrance-footer { padding: 20px 24px; }
+  .entrance-content { left: 24px; right: 24px; top: 47%; }
+  .entrance-title { font-size: 60px; }
+  .entrance-image { object-position: 58% center; }
+  .entrance-shade { background: linear-gradient(90deg, oklch(0.08 0.008 260 / 80%), oklch(0.08 0.008 260 / 30%)), linear-gradient(0deg, var(--background), transparent 35%); }
+}
+@media (max-height: 560px) { .entrance-title { font-size: 48px; } .entrance-content { top: 48%; } .entrance-content p { display: none; } .entrance-content button { margin-top: 20px; } }
