@@ -40,16 +40,16 @@ export function Missions({ onClose }: { onClose: () => void }) {
           return (
             <div
               key={m.id}
-              className={`border p-5 transition-colors ${done ? "border-primary/60" : "border-border"}`}
+              className={`flex flex-col rounded-lg border bg-muted/15 p-5 transition-colors ${done ? "border-primary/60" : "border-border"}`}
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="text-sm tracking-[0.22em] text-foreground">{m.title}</div>
+                <div className="text-sm font-medium text-foreground">{m.title}</div>
                 <div className="label-mono whitespace-nowrap" style={{ color: done ? "var(--amber)" : undefined }}>
                   +{m.xp} XP
                 </div>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{m.brief}</p>
-              <div className="mt-5">
+              <div className="mt-auto pt-5">
                 <Meter value={ratio} tone={done ? "amber" : "primary"} />
                 <div className="label-mono mt-2">
                   {done ? "Objective complete" : `${Math.min(raw, m.target)} / ${m.target}`}
