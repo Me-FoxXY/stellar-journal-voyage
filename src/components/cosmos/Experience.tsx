@@ -9,14 +9,16 @@ import { Missions } from "./Missions";
 import { Observatory } from "./Observatory";
 import { WorldBuilder } from "./WorldBuilder";
 import { Meter } from "./ui";
+import { BookOpen, Crosshair, FlaskConical, Orbit, Telescope, X, ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type PanelId = "journal" | "missions" | "build" | "observatory" | null;
 
-const NAV: { id: Exclude<PanelId, null>; label: string }[] = [
-  { id: "journal", label: "JOURNAL" },
-  { id: "missions", label: "MISSIONS" },
-  { id: "build", label: "BUILD A WORLD" },
-  { id: "observatory", label: "OBSERVATORY" },
+const NAV: { id: Exclude<PanelId, null>; label: string; icon: typeof BookOpen }[] = [
+  { id: "journal", label: "Journal", icon: BookOpen },
+  { id: "missions", label: "Missions", icon: Crosshair },
+  { id: "build", label: "Build a world", icon: FlaskConical },
+  { id: "observatory", label: "Observatory", icon: Telescope },
 ];
 
 function DiscoveryOverlay() {
@@ -37,7 +39,7 @@ function DiscoveryOverlay() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 1.04 }}
           transition={{ duration: 0.6 }}
-          className="pointer-events-none fixed left-1/2 top-24 z-40 -translate-x-1/2 text-center"
+          className="pointer-events-none fixed left-1/2 top-24 z-20 -translate-x-1/2 text-center"
         >
           <div
             className="mx-auto h-16 w-16 rounded-full"
@@ -79,9 +81,9 @@ function InfoPanel({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 40 }}
       transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-      className="panel-glass pointer-events-auto fixed bottom-28 right-4 top-24 z-20 w-[min(92vw,360px)] overflow-y-auto rounded-lg p-6 sm:right-6"
+      className="panel-glass pointer-events-auto cosmos-panel fixed bottom-24 right-3 z-20 max-h-[calc(100dvh-190px)] w-[min(calc(100vw-24px),360px)] overflow-y-auto rounded-lg p-6 sm:bottom-28 sm:right-6 sm:top-24"
     >
-      <div className="label-mono">{body.category}</div>
+      <div className="flex items-center justify-between"><span className="label-mono text-amber">{body.category} / field notes</span><Button variant="ghost" size="icon" aria-label="Close object details" title="Close object details" onClick={onClose}><X /></Button></div>
       <h2 className="display-title mt-2 text-4xl text-foreground">{body.name}</h2>
       <div className="label-mono mt-2">{body.type}</div>
 
@@ -109,18 +111,10 @@ function InfoPanel({
       </div>
 
       <div className="mt-6 flex gap-2">
-        <button
-          onClick={onCloseUp}
-          className="label-mono flex-1 border border-primary/50 px-3 py-3 transition-colors hover:bg-primary/10 hover:text-foreground"
-        >
-          {closeUp ? "Zoom out" : "Investigate"}
-        </button>
-        <button
-          onClick={onClose}
-          className="label-mono border border-border px-3 py-3 transition-colors hover:border-primary"
-        >
-          Release
-        </button>
+        <Button onClick={onCloseUp} variant="cosmic" className="h-11 flex-1 text-xs">
+          {closeUp ? <ArrowLeft /> : <Crosshair />}{closeUp ? "Zoom out" : "Investigate"}
+        </Button>
+        <Button onClick={onClose} variant="outline" className="h-11 text-xs">Release <ArrowUpRight /></Button>
       </div>
     </motion.aside>
   );
@@ -168,25 +162,21 @@ export function Experience() {
   if (!entered) return <Entrance onEnter={() => setEntered(true)} />;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-background">
+    <div className="relative h-dvh w-full overflow-hidden bg-background">
       <div className="absolute inset-0">
         <UniverseScene focusId={selected} selectedId={selected} closeUp={closeUp} onSelect={select} />
       </div>
 
-      {/* vignette */}
-      <div
-        className="pointer-events-none absolute inset-0 z-10"
-        style={{ background: "radial-gradient(ellipse at center, transparent 45%, rgba(2,3,8,0.75) 100%)" }}
-      />
+      <div className="observatory-vignette pointer-events-none absolute inset-0 z-10" />
 
       {/* top bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 p-5 sm:p-7">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 p-4 sm:p-7">
         <div>
-          <h1 className="display-title text-2xl leading-none text-foreground sm:text-3xl">COSMIC OBSERVATORY</h1>
-          <div className="label-mono mt-2">Live sky · Solar system view</div>
+          <div className="flex items-center gap-3"><Orbit className="size-6 shrink-0 text-amber" /><h1 className="display-title text-xl leading-none text-foreground sm:text-3xl">Cosmic Observatory</h1></div>
+          <div className="label-mono mt-2">Sol system / Live sky</div>
         </div>
-        <div className="w-40 sm:w-56">
-          <div className="flex items-baseline justify-between">
+        <div className="w-24 shrink-0 sm:w-56">
+          <div className="flex flex-wrap items-baseline justify-between gap-1">
             <span className="label-mono">{rank.name}</span>
             <span className="text-xs text-foreground">{xp} XP</span>
           </div>
@@ -199,12 +189,7 @@ export function Experience() {
         </div>
       </header>
 
-      {/* selection hint */}
-      {!selected && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 translate-y-[34vh] text-center">
-          <div className="label-mono animate-cosmic-pulse">Drag to look around · Click a world to observe it</div>
-        </div>
-      )}
+      <div className="pointer-events-none absolute bottom-28 left-6 z-10 hidden sm:block"><span className="label-mono text-amber">Sector 001</span><div className="display-title mt-1 text-3xl text-foreground/75">The Solar System</div></div>
 
       <AnimatePresence>
         {selected && (
@@ -221,16 +206,9 @@ export function Experience() {
         )}
       </AnimatePresence>
 
-      {/* nav */}
-      <nav className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-center gap-2 p-5 sm:gap-3 sm:p-7">
+      <nav aria-label="Observatory tools" className="cosmos-dock pointer-events-auto absolute bottom-5 left-1/2 z-20 flex w-[calc(100%-24px)] max-w-xl -translate-x-1/2 items-center gap-1 rounded-lg border border-border p-1.5 sm:bottom-7 sm:w-auto sm:gap-2 sm:p-2">
         {NAV.map((n) => (
-          <button
-            key={n.id}
-            onClick={() => setPanel(n.id)}
-            className="label-mono panel-glass rounded-full px-5 py-3 transition-all duration-300 hover:text-foreground hover:tracking-[0.3em]"
-          >
-            {n.label}
-          </button>
+          <Button key={n.id} variant="ghost" aria-haspopup="dialog" onClick={() => setPanel(n.id)} className="h-12 min-w-0 flex-1 flex-col gap-1 px-2 text-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground sm:h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-xs"><n.icon className="size-4" />{n.label}</Button>
         ))}
       </nav>
 

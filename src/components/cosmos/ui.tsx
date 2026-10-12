@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { X, Orbit } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function Panel({
   title,
@@ -14,6 +16,22 @@ export function Panel({
   children: ReactNode;
   wide?: boolean;
 }) {
+  const titleId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const element = ref.current;
+    element?.querySelector<HTMLButtonElement>("button")?.focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !element) return;
+      const items = [...element.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select, [tabindex="0"]')];
+      const first = items[0]; const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    element?.addEventListener("keydown", trap);
+    return () => { element?.removeEventListener("keydown", trap); previous?.focus(); };
+  }, []);
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -24,23 +42,20 @@ export function Panel({
     >
       <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`panel-glass relative flex max-h-[86vh] w-full flex-col overflow-hidden rounded-lg ${
+        ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        className={`cosmos-panel panel-glass relative flex max-h-[min(86dvh,900px)] w-full flex-col overflow-hidden rounded-lg ${
           wide ? "max-w-5xl" : "max-w-2xl"
         }`}
       >
-        <header className="flex items-start justify-between gap-6 border-b border-border px-6 py-5">
+        <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-6 sm:px-8">
           <div>
-            <h2 className="display-title text-3xl text-foreground">{title}</h2>
+            <div className="mb-3 flex items-center gap-2 text-amber"><Orbit className="size-3.5" /><span className="label-mono text-amber">Observatory / archive</span></div>
+            <h2 id={titleId} className="display-title text-4xl text-foreground">{title}</h2>
             {subtitle && <p className="label-mono mt-2">{subtitle}</p>}
           </div>
-          <button
-            onClick={onClose}
-            className="label-mono border border-border px-3 py-2 transition-colors hover:border-primary hover:text-foreground"
-          >
-            Close
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close panel" title="Close panel" className="shrink-0 border border-border text-muted-foreground hover:bg-secondary"><X /></Button>
         </header>
-        <div className="overflow-y-auto px-6 py-6">{children}</div>
+        <div className="min-h-0 overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">{children}</div>
       </div>
     </motion.div>
   );

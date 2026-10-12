@@ -1,0 +1,3 @@
+- [x] Refine the cinematic entrance and loading screen.
+- [x] Polish observatory navigation, object details, and shared panels.
+- [x] Verify the entry and panel flows at desktop and narrow widths.

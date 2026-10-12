@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep entrance artwork and calibration presentation shared through LoadingScreen so initial loading and observatory entry stay visually consistent.
