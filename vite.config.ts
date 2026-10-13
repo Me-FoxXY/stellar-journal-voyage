@@ -34,6 +34,7 @@ export default defineConfig(({ command }) => ({
       ? [
           nitro({
             defaultPreset: "cloudflare-module",
+            output: { dir: "dist" },
           }),
         ]
       : []),
