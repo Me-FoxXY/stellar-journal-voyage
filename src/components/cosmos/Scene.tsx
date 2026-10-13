@@ -221,7 +221,7 @@ function AsteroidBelt({ speed, paused, tier }: { speed: number; paused: boolean;
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
-    meshRef.current.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
   }, [asteroidData, dummy]);
 
   useFrame((_, delta) => {
