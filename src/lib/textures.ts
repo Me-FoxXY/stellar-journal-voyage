@@ -42,11 +42,12 @@ export function fbm(x: number, y: number, seed = 1, octaves = 5) {
 }
 
 function mix(a: number[], b: number[], t: number) {
-  return [a[0]! + (b[0]! - a[0]!) * t, a[1]! + (b[1]! - a[1]!) * t, a[2]! + (b[2]! - a[2]!) * t];
+  return a.map((value, index) => value + ((b[index] ?? value) - value) * t);
 }
 
 function rgb(hex: string) {
-  const c = new THREE.Color(hex);
+  // Canvas bytes are sRGB, while Three.Color stores linear values internally.
+  const c = new THREE.Color(hex).convertLinearToSRGB();
   return [c.r * 255, c.g * 255, c.b * 255];
 }
 
@@ -59,6 +60,7 @@ export type SurfaceOptions = {
   seed?: number;
   water?: number; // 0..1 for terran / ocean
   size?: number;
+  storm?: boolean;
 };
 
 const cache = new Map<string, THREE.CanvasTexture>();
@@ -74,7 +76,8 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Planet texture canvas is unavailable");
   const img = ctx.createImageData(w, h);
   const base = rgb(opts.base);
   const accent = rgb(opts.accent);
@@ -87,15 +90,26 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
     for (let x = 0; x < w; x++) {
       const u = (x / w) * 8;
       const v = (y / h) * 4;
-      let n = fbm(u, v, seed, 5);
+      // Blend opposite longitude edges so the equirectangular seam is invisible.
+      const longitude = x / w;
+      const noise = (frequency = 1, octaves = 4) =>
+        fbm(u * frequency, v * frequency, seed, octaves) * (1 - longitude) +
+        fbm((u - 8) * frequency, v * frequency, seed, octaves) * longitude;
+      let n = noise();
       let col: number[];
       let alpha = 255;
 
       switch (opts.style) {
         case "gas": {
-          const bands = Math.sin(lat * Math.PI * 14 + fbm(u * 0.6, v * 3, seed) * 4);
+          const bands = Math.sin(lat * Math.PI * 24 + (n - 0.5) * 3);
           const t = 0.5 + bands * 0.35 + (n - 0.5) * 0.25;
           col = mix(accent, base, Math.min(1, Math.max(0, t)));
+          const fineBands = Math.sin(lat * Math.PI * 95 + n * 5) * 0.045;
+          col = col.map((channel) => Math.min(255, channel * (1 + fineBands)));
+          if (opts.storm) {
+            const ellipse = Math.hypot((longitude - 0.66) / 0.07, (lat - 0.59) / 0.045);
+            if (ellipse < 1) col = mix(col, [180, 85, 51], (1 - ellipse) * 0.8);
+          }
           break;
         }
         case "ice": {
@@ -114,7 +128,7 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
           break;
         }
         case "terran": {
-          const land = n + polar * 0.12;
+          const land = n + polar * 0.04;
           if (land < water) {
             col = mix([12, 34, 78], [26, 74, 150], n / Math.max(0.001, water));
           } else {
@@ -131,7 +145,7 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
           break;
         }
         default: {
-          n = fbm(u * 1.6, v * 1.6, seed, 6);
+          // Reuse the existing noise instead of generating a second six-octave field.
           const craters = Math.pow(1 - Math.abs(n - 0.55) * 3, 4);
           col = mix(base, accent, Math.min(1, n * 0.8 + craters * 0.4));
           if (polar > 0.9) col = mix(col, [230, 235, 240], (polar - 0.9) / 0.1);
@@ -139,16 +153,17 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
       }
 
       const i = (y * w + x) * 4;
-      img.data[i] = col[0]!;
-      img.data[i + 1] = col[1]!;
-      img.data[i + 2] = col[2]!;
+      img.data[i] = col[0] ?? 0;
+      img.data[i + 1] = col[1] ?? 0;
+      img.data[i + 2] = col[2] ?? 0;
       img.data[i + 3] = alpha;
     }
   }
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 2;
   cache.set(key, tex);
   return tex;
 }
@@ -162,7 +177,8 @@ export function ringTexture(color = "#e0c48c"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = 1;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Ring texture canvas is unavailable");
   const c = rgb(color);
   for (let x = 0; x < w; x++) {
     const t = x / w;

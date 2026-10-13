@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { Environment, Html, Lightformer, OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import * as THREE from "three";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/lib/textures";
 import { useCosmos } from "@/store/cosmos";
 import { cosmicAudio } from "@/lib/audio";
+import { Atmosphere, PlanetRings } from "./SolarEffects";
 
 /* ------------------------------------------------------------------ */
 
@@ -28,7 +29,8 @@ export function perfTier() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = window.innerWidth < 820;
   if (reduced) return 0.35;
-  return small ? 0.5 : 1;
+  const constrained = navigator.hardwareConcurrency <= 4;
+  return small || constrained ? 0.5 : 1;
 }
 
 /* ---------------------------- star field --------------------------- */
@@ -171,7 +173,7 @@ function ConstellationsMesh() {
           {/* Constellation Label */}
           <Html
             center
-            position={c.stars[0]}
+            position={c.stars[0] ?? [0, 0, 0]}
             distanceFactor={45}
             style={{ pointerEvents: "none" }}
           >
@@ -187,10 +189,10 @@ function ConstellationsMesh() {
 
 /* --------------------------- asteroid belt -------------------------- */
 
-function AsteroidBelt({ speed, paused }: { speed: number; paused: boolean }) {
+function AsteroidBelt({ speed, paused, tier }: { speed: number; paused: boolean; tier: number }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const groupRef = useRef<THREE.Group>(null);
-  const count = 550;
+  const count = Math.round(380 * tier);
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const asteroidData = useMemo(() => {
@@ -206,7 +208,8 @@ function AsteroidBelt({ speed, paused }: { speed: number; paused: boolean }) {
   }, [count]);
 
   useEffect(() => {
-    if (!meshRef.current) return;
+    const mesh = meshRef.current;
+    if (!mesh) return;
     asteroidData.forEach((item, i) => {
       dummy.position.set(
         Math.cos(item.angle) * item.dist,
@@ -216,9 +219,9 @@ function AsteroidBelt({ speed, paused }: { speed: number; paused: boolean }) {
       dummy.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
       dummy.scale.set(item.s, item.s * (0.8 + Math.random() * 0.4), item.s);
       dummy.updateMatrix();
-      meshRef.current!.setMatrixAt(i, dummy.matrix);
+      mesh.setMatrixAt(i, dummy.matrix);
     });
-    meshRef.current.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
   }, [asteroidData, dummy]);
 
   useFrame((_, delta) => {
@@ -227,7 +230,7 @@ function AsteroidBelt({ speed, paused }: { speed: number; paused: boolean }) {
     }
   });
 
-  const geo = useMemo(() => new THREE.DodecahedronGeometry(1, 1), []);
+  const geo = useMemo(() => new THREE.DodecahedronGeometry(1, 0), []);
   const mat = useMemo(
     () => new THREE.MeshStandardMaterial({ color: "#7e7870", roughness: 0.95, metalness: 0.05 }),
     [],
@@ -251,6 +254,7 @@ function ShootingStars({ onCatch }: { onCatch: () => void }) {
   } | null>(null);
 
   const starMesh = useRef<THREE.Group>(null);
+  const progress = useRef(0);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -262,6 +266,7 @@ function ShootingStars({ onCatch }: { onCatch: () => void }) {
       const dy = -16 - Math.random() * 16;
       const dz = (Math.random() - 0.5) * 35;
 
+      progress.current = 0;
       setActiveStar({
         id: Date.now(),
         start: [sx, sy, sz],
@@ -277,24 +282,25 @@ function ShootingStars({ onCatch }: { onCatch: () => void }) {
 
   useFrame((_, delta) => {
     if (!activeStar) return;
-    const nextP = activeStar.progress + delta * 1.5;
-    if (nextP >= 1) {
+    progress.current += Math.min(delta, 0.05) * 1.5;
+    if (progress.current >= 1) {
       setActiveStar(null);
-    } else {
-      setActiveStar((s) => (s ? { ...s, progress: nextP } : null));
+      return;
     }
+    starMesh.current?.position.set(
+      THREE.MathUtils.lerp(activeStar.start[0], activeStar.end[0], progress.current),
+      THREE.MathUtils.lerp(activeStar.start[1], activeStar.end[1], progress.current),
+      THREE.MathUtils.lerp(activeStar.start[2], activeStar.end[2], progress.current),
+    );
   });
 
   if (!activeStar) return null;
 
-  const px = THREE.MathUtils.lerp(activeStar.start[0], activeStar.end[0], activeStar.progress);
-  const py = THREE.MathUtils.lerp(activeStar.start[1], activeStar.end[1], activeStar.progress);
-  const pz = THREE.MathUtils.lerp(activeStar.start[2], activeStar.end[2], activeStar.progress);
 
   return (
     <group
       ref={starMesh}
-      position={[px, py, pz]}
+      position={activeStar.start}
       onClick={(e) => {
         e.stopPropagation();
         onCatch();
@@ -335,17 +341,19 @@ type BodyHandlers = {
   onHover: (id: string | null) => void;
 };
 
-function bodyTexture(b: CelestialBody) {
+function bodyTexture(b: CelestialBody, tier: number) {
+  const resolution = tier > 0.6 ? 512 : 256;
   if (b.id === "earth")
-    return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3 });
+    return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3, water: 0.55, size: resolution });
   if (b.bands)
-    return surfaceTexture({ style: "gas", base: b.color, accent: b.accent, seed: b.id.length });
+    return surfaceTexture({ style: "gas", base: b.color, accent: b.accent, seed: b.id.length, size: resolution, storm: b.id === "jupiter" });
   if (b.id === "europa" || b.id === "uranus" || b.id === "neptune" || b.id === "pluto")
     return surfaceTexture({
       style: "ice",
       base: b.color,
       accent: b.accent,
       seed: b.id.length + 2,
+      size: resolution,
     });
   if (b.id === "io")
     return surfaceTexture({ style: "lava", base: b.color, accent: b.accent, seed: 9 });
@@ -354,6 +362,7 @@ function bodyTexture(b: CelestialBody) {
     base: b.color,
     accent: b.accent,
     seed: b.id.length + 5,
+    size: resolution,
   });
 }
 
@@ -640,6 +649,7 @@ function Body({
   selected,
   paused,
   speed,
+  tier,
   ...handlers
 }: BodyHandlers & {
   body: CelestialBody;
@@ -648,25 +658,31 @@ function Body({
   selected: string | null;
   paused: boolean;
   speed: number;
+  tier: number;
 }) {
   const orbit = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Mesh>(null);
-  const tex = useMemo(() => bodyTexture(body), [body]);
+  const cloudRef = useRef<THREE.Mesh>(null);
+  const tex = useMemo(() => bodyTexture(body, tier), [body, tier]);
   const clouds = useMemo(
     () =>
       body.cloudy
-        ? surfaceTexture({ style: "cloud", base: "#fff", accent: "#fff", seed: 17 })
+        ? surfaceTexture({ style: "cloud", base: "#fff", accent: "#fff", seed: 17, size: tier > 0.6 ? 512 : 256 })
         : null,
-    [body.cloudy],
+    [body.cloudy, tier],
   );
   const size = body.size ?? 0.4;
   const isActive = hovered === body.id || selected === body.id;
 
-  useFrame((_, d) => {
+  const segments = isActive ? 48 : tier > 0.6 ? 32 : 24;
+
+  useFrame((_, rawDelta) => {
+    const d = Math.min(rawDelta, 0.05);
     if (orbit.current && !paused) {
       orbit.current.rotation.y += d * (body.orbitSpeed ?? 0.1) * 0.35 * speed;
     }
-    if (spin.current) spin.current.rotation.y += d * (body.spinSpeed ?? 0.2);
+    if (!paused && spin.current) spin.current.rotation.y += d * (body.spinSpeed ?? 0.2);
+    if (!paused && cloudRef.current) cloudRef.current.rotation.y += d * 0.045;
   });
 
   return (
@@ -690,40 +706,24 @@ function Body({
           }}
           onPointerOut={() => handlers.onHover(null)}
         >
-          <sphereGeometry args={[size, 42, 42]} />
-          <meshStandardMaterial map={tex} roughness={0.85} metalness={0.02} />
+          <sphereGeometry args={[size, segments, Math.round(segments * 0.67)]} />
+          <meshStandardMaterial map={tex} roughness={body.id === "earth" ? 0.5 : 0.88} metalness={0} />
           {clouds && (
-            <mesh scale={1.02}>
-              <sphereGeometry args={[size, 32, 32]} />
-              <meshStandardMaterial map={clouds} transparent opacity={0.55} depthWrite={false} />
+            <mesh ref={cloudRef} scale={1.014}>
+              <sphereGeometry args={[size, 24, 16]} />
+              <meshStandardMaterial map={clouds} transparent opacity={0.68} depthWrite={false} />
             </mesh>
           )}
         </mesh>
 
         {/* atmosphere */}
         {(body.cloudy || body.bands) && (
-          <mesh scale={1.14}>
-            <sphereGeometry args={[size, 24, 24]} />
-            <meshBasicMaterial
-              color={body.id === "earth" ? "#6ba8ff" : body.color}
-              transparent
-              opacity={0.09}
-              side={THREE.BackSide}
-            />
-          </mesh>
+          <Atmosphere size={size} color={body.id === "earth" ? body.color : body.accent} />
         )}
 
         {/* rings */}
         {body.rings && (
-          <mesh rotation={[-Math.PI / 2.2, 0, 0]}>
-            <ringGeometry args={[size * 1.4, size * 2.5, 96]} />
-            <meshBasicMaterial
-              map={ringTexture(body.accent)}
-              transparent
-              side={THREE.DoubleSide}
-              opacity={0.9}
-            />
-          </mesh>
+          <PlanetRings size={size} color={body.color} segments={tier > 0.6 ? 96 : 48} />
         )}
 
         {/* targeting ring */}
@@ -737,7 +737,6 @@ function Body({
         {hovered === body.id && (
           <Html
             center
-            distanceFactor={18}
             position={[0, size * 2.6, 0]}
             style={{ pointerEvents: "none" }}
           >
@@ -752,7 +751,8 @@ function Body({
 
         {/* moons */}
         {(MOONS_OF[body.id] ?? []).map((mid) => {
-          const m = BY_ID[mid]!;
+          const m = BY_ID[mid];
+          if (!m) return null;
           return (
             <Body
               key={mid}
@@ -762,6 +762,7 @@ function Body({
               selected={selected}
               paused={paused}
               speed={speed}
+              tier={tier}
               {...handlers}
             />
           );
@@ -1170,25 +1171,20 @@ function DeepNebulaObject({
 
 /* ---------------------------- orbit path --------------------------- */
 
-function OrbitPath({ radius }: { radius: number }) {
-  const points = useMemo(() => {
-    const p: THREE.Vector3[] = [];
-    for (let i = 0; i <= 128; i++) {
-      const a = (i / 128) * Math.PI * 2;
-      p.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
-    }
-    return new THREE.BufferGeometry().setFromPoints(p);
+function OrbitPath({ radius, active }: { radius: number; active: boolean }) {
+  const line = useMemo(() => {
+    const points = Array.from({ length: 129 }, (_, i) => {
+      const angle = i / 128 * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    });
+    return new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({ color: "#8ca8bf", transparent: true, opacity: 0.2 }),
+    );
   }, [radius]);
-  return (
-    <primitive
-      object={
-        new THREE.Line(
-          points,
-          new THREE.LineBasicMaterial({ color: "#5d79c9", transparent: true, opacity: 0.16 }),
-        )
-      }
-    />
-  );
+  useEffect(() => { line.material.opacity = active ? 0.52 : 0.2; }, [line, active]);
+  useEffect(() => () => { line.geometry.dispose(); line.material.dispose(); }, [line]);
+  return <primitive object={line} />;
 }
 
 function CometOrbitPath() {
@@ -1236,14 +1232,17 @@ function CameraRig({
   const target = useRef(new THREE.Vector3());
   const desired = useRef(new THREE.Vector3(0, 18, 52));
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const worldPosition = useRef(new THREE.Vector3());
+  const direction = useRef(new THREE.Vector3());
+  const origin = useRef(new THREE.Vector3());
 
   useFrame((_, d) => {
     const k = 1 - Math.exp(-2.0 * d);
     const obj = focusId ? registry.get(focusId) : null;
     if (obj) {
-      const wp = obj.getWorldPosition(new THREE.Vector3());
+      const wp = obj.getWorldPosition(worldPosition.current);
       target.current.lerp(wp, k);
-      const body = BY_ID[focusId!];
+      const body = focusId ? BY_ID[focusId] : undefined;
       const size = body?.size ?? 1;
 
       // Adjust camera distance nicely for deep sky objects vs planets
@@ -1255,7 +1254,7 @@ function CameraRig({
         dist = closeUp ? 9.2 : 18.5;
       }
 
-      const dir = camera.position.clone().sub(target.current);
+      const dir = direction.current.copy(camera.position).sub(target.current);
       if (dir.lengthSq() < 0.0001) dir.set(0, 0.4, 1);
       dir.normalize();
 
@@ -1270,12 +1269,14 @@ function CameraRig({
       desired.current
         .copy(wp)
         .add(dir.multiplyScalar(dist))
-        .add(new THREE.Vector3(0, size * 0.35, 0));
+        ;
+      desired.current.y += size * 0.35;
     } else {
-      target.current.lerp(new THREE.Vector3(0, 0, 0), k);
-      const dir = camera.position.clone().setY(0);
+      target.current.lerp(origin.current, k);
+      const dir = direction.current.copy(camera.position).setY(0);
       if (dir.lengthSq() < 0.001) dir.set(0, 0, 1);
-      desired.current.copy(dir.normalize().multiplyScalar(58)).add(new THREE.Vector3(0, 20, 0));
+      desired.current.copy(dir.normalize().multiplyScalar(58));
+      desired.current.y = 28;
     }
     camera.position.lerp(desired.current, k * 0.92);
     if (controls.current) {
@@ -1313,7 +1314,7 @@ export function UniverseScene({
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const registry = useRef<Registry>(new Map());
-  const tier = useMemo(() => perfTier(), []);
+  const [tier, setTier] = useState(() => perfTier());
 
   const speed = useCosmos((s) => s.speed);
   const isPaused = useCosmos((s) => s.isPaused);
@@ -1343,13 +1344,17 @@ export function UniverseScene({
   return (
     <Canvas
       camera={{ position: [0, 18, 52], fov: 55, near: 0.05, far: 1200 }}
-      dpr={[1, tier > 0.6 ? 2 : 1.3]}
+      dpr={tier > 0.6 ? 1.5 : 1}
       gl={{ antialias: tier > 0.6, powerPreference: "high-performance" }}
       onPointerMissed={() => handleSelect(null)}
     >
       <color attach="background" args={["#05060d"]} />
       <fog attach="fog" args={["#05060d", 180, 850]} />
-      <ambientLight intensity={0.2} />
+      <PerformanceMonitor flipflops={1} onDecline={() => setTier((current) => Math.min(current, 0.5))} onFallback={() => setTier((current) => Math.min(current, 0.5))} />
+      <Environment resolution={64} frames={1}>
+        <Lightformer intensity={0.35} position={[0, 15, -30]} scale={[40, 40, 1]} />
+      </Environment>
+      <ambientLight intensity={0.4} />
       <hemisphereLight intensity={0.14} color="#6f8fd0" groundColor="#08080f" />
 
       {/* Starfields & Cosmic Backdrops */}
@@ -1368,12 +1373,12 @@ export function UniverseScene({
       <Sun registry={registry.current} onSelect={handleSelect} onHover={setHovered} />
 
       {/* Asteroid Belt */}
-      <AsteroidBelt speed={speed} paused={isPaused} />
+      <AsteroidBelt speed={speed} paused={isPaused} tier={tier} />
 
       {/* Solar System Bodies */}
       {solarPlanets.map((p) => (
         <group key={p.id}>
-          {showOrbits && <OrbitPath radius={p.orbitRadius ?? 0} />}
+          {showOrbits && !closeUp && <OrbitPath radius={p.orbitRadius ?? 0} active={selectedId === p.id} />}
           <Body
             body={p}
             registry={registry.current}
@@ -1381,6 +1386,7 @@ export function UniverseScene({
             selected={selectedId}
             paused={isPaused || (closeUp && focusId === p.id)}
             speed={speed}
+            tier={tier}
             onSelect={handleSelect}
             onHover={setHovered}
           />
