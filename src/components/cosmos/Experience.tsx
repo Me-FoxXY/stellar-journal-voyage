@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BODIES, BY_ID, TOTAL_CATALOGUE } from "@/data/celestial";
 import { rankFor, useCosmos } from "@/store/cosmos";
 import { cosmicAudio } from "@/lib/audio";
@@ -31,8 +31,15 @@ import {
   ChevronLeft,
   Activity,
   Layers,
+  Rocket,
+  Ruler,
+  Camera,
+  Moon,
+  Gauge,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PostcardModal } from "./PostcardModal";
+import { calculateCosmicDistance } from "@/lib/astronomy";
 
 type PanelId = "journal" | "missions" | "build" | "observatory" | null;
 
@@ -63,18 +70,37 @@ const GRAND_TOUR_STOPS = [
 ];
 
 function DiscoveryOverlay() {
-  const { pending, clearPending } = useCosmos();
+  const { pending, clearPending, customWorlds } = useCosmos();
   useEffect(() => {
     if (!pending) return;
     const t = setTimeout(clearPending, 3600);
     return () => clearTimeout(t);
   }, [pending, clearPending]);
 
-  const body = pending ? BY_ID[pending] : null;
+  const customMatch = pending ? customWorlds?.find((w) => w.id === pending) : null;
+  const standardBody = pending ? BY_ID[pending] : null;
+
+  const item = customMatch
+    ? {
+        name: customMatch.name,
+        color: customMatch.surface[0],
+        accent: customMatch.surface[1],
+        subtitle: `Habitable World Synthesized (${customMatch.score}% habitability)`,
+        xpText: "+200 XP",
+      }
+    : standardBody
+      ? {
+          name: standardBody.name,
+          color: standardBody.color,
+          accent: standardBody.accent,
+          subtitle: "New object catalogued",
+          xpText: "+100 XP",
+        }
+      : null;
 
   return (
     <AnimatePresence>
-      {body && (
+      {item && (
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -85,15 +111,15 @@ function DiscoveryOverlay() {
           <div
             className="mx-auto h-16 w-16 rounded-full"
             style={{
-              background: `radial-gradient(circle at 35% 30%, ${body.accent}, ${body.color})`,
-              boxShadow: `0 0 70px ${body.color}88`,
+              background: `radial-gradient(circle at 35% 30%, ${item.accent}, ${item.color})`,
+              boxShadow: `0 0 70px ${item.color}88`,
             }}
           />
           <div className="label-mono mt-5" style={{ color: "var(--amber)" }}>
-            New object catalogued
+            {item.subtitle}
           </div>
-          <div className="display-title mt-2 text-4xl text-foreground">{body.name}</div>
-          <div className="label-mono mt-2">+100 XP</div>
+          <div className="display-title mt-2 text-4xl text-foreground">{item.name}</div>
+          <div className="label-mono mt-2">{item.xpText}</div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -105,13 +131,24 @@ function InfoPanel({
   closeUp,
   onCloseUp,
   onClose,
+  onCapturePostcard,
 }: {
   id: string;
   closeUp: boolean;
   onCloseUp: () => void;
   onClose: () => void;
+  onCapturePostcard: () => void;
 }) {
   const [tab, setTab] = useState<"notes" | "spectrometry">("notes");
+  const activeProbe = useCosmos((s) => s.activeProbe);
+  const launchProbe = useCosmos((s) => s.launchProbe);
+  const activeSlingshot = useCosmos((s) => s.activeSlingshot);
+  const startSlingshot = useCosmos((s) => s.startSlingshot);
+  const activeEclipse = useCosmos((s) => s.activeEclipse);
+  const toggleEclipse = useCosmos((s) => s.toggleEclipse);
+
+  const isProbeActive = activeProbe?.targetId === id;
+  const isSlingshotActive = activeSlingshot?.targetId === id;
   const body = BY_ID[id];
   if (!body) return null;
   const radius =
@@ -247,13 +284,57 @@ function InfoPanel({
         </div>
       )}
 
-      <div className="mt-6 flex gap-2">
-        <Button onClick={onCloseUp} variant="cosmic" className="h-11 flex-1 text-xs">
-          {closeUp ? <ArrowLeft className="size-3.5" /> : <Crosshair className="size-3.5" />}
-          {closeUp ? "Zoom out" : "Investigate"}
-        </Button>
-        <Button onClick={onClose} variant="outline" className="h-11 text-xs">
-          Release <ArrowUpRight className="size-3.5" />
+      <div className="mt-6 flex flex-col gap-2">
+        <div className="flex gap-2">
+          <Button onClick={onCloseUp} variant="cosmic" className="h-11 flex-1 text-xs">
+            {closeUp ? <ArrowLeft className="size-3.5" /> : <Crosshair className="size-3.5" />}
+            {closeUp ? "Zoom out" : "Investigate"}
+          </Button>
+          <Button onClick={onClose} variant="outline" className="h-11 text-xs">
+            Release <ArrowUpRight className="size-3.5" />
+          </Button>
+        </div>
+        {id !== "sun" && (
+          <Button
+            onClick={() => launchProbe(id)}
+            disabled={isProbeActive}
+            variant="outline"
+            className="h-9 w-full text-xs gap-2 border-amber/40 text-amber hover:bg-amber/10 transition-colors"
+          >
+            <Orbit className="size-3.5" />
+            {isProbeActive ? "📡 Autonomous Probe En Route..." : "Deploy Telemetry Probe (+150 XP)"}
+          </Button>
+        )}
+        {id !== "sun" && !body.isComet && (
+          <Button
+            onClick={() => startSlingshot(id)}
+            disabled={isSlingshotActive}
+            variant="outline"
+            className="h-9 w-full text-xs gap-2 border-sky-400/40 text-sky-400 hover:bg-sky-400/10 transition-colors"
+          >
+            <Rocket className="size-3.5" />
+            {isSlingshotActive ? "🚀 Gravity Flyby In Progress..." : "Simulate Gravity Assist (+75 XP)"}
+          </Button>
+        )}
+        {(id === "earth" || id === "moon" || id === "sun") && (
+          <Button
+            onClick={() => toggleEclipse("solar")}
+            variant="outline"
+            className={`h-9 w-full text-xs gap-2 transition-colors ${
+              activeEclipse ? "border-amber text-amber bg-amber/15" : "border-border text-foreground hover:bg-secondary"
+            }`}
+          >
+            <Moon className="size-3.5" />
+            {activeEclipse ? "Aligning Solar Eclipse..." : "Simulate Solar Eclipse (+150 XP)"}
+          </Button>
+        )}
+        <Button
+          onClick={onCapturePostcard}
+          variant="outline"
+          className="h-9 w-full text-xs gap-2 border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+        >
+          <Camera className="size-3.5" />
+          Capture Commemorative Postcard
         </Button>
       </div>
     </motion.aside>
@@ -336,6 +417,8 @@ export function Experience() {
   const [closeUp, setCloseUp] = useState(false);
   const [panel, setPanel] = useState<PanelId>(null);
   const [tourIndex, setTourIndex] = useState<number | null>(null);
+  const [postcardOpen, setPostcardOpen] = useState(false);
+  const [showSpeedSlider, setShowSpeedSlider] = useState(false);
 
   const {
     discovered,
@@ -352,7 +435,29 @@ export function Experience() {
     sound,
     toggleSound,
     stardust,
+    isRulerActive,
+    rulerPoints,
+    toggleRuler,
+    clearRuler,
   } = useCosmos();
+
+  const rulerDist = useMemo(() => {
+    if (rulerPoints[0] && rulerPoints[1]) {
+      return calculateCosmicDistance(rulerPoints[0], rulerPoints[1]);
+    }
+    return null;
+  }, [rulerPoints]);
+
+  const speedTierLabel =
+    speed < 0.5
+      ? "Slow Mo"
+      : speed <= 1.5
+      ? "Real-Time"
+      : speed <= 10
+      ? "Time Lapse"
+      : speed <= 40
+      ? "Warp Dilation"
+      : "⚡ HYPERDRIVE";
 
   const rank = rankFor(xp);
 
@@ -472,6 +577,40 @@ export function Experience() {
           <div className="display-title mt-0.5 text-2xl text-foreground/85">The Living Universe</div>
         </div>
 
+        {/* Time Warp Floating Range Slider popup */}
+        <AnimatePresence>
+          {showSpeedSlider && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              className="panel-glass flex flex-col gap-2 rounded-lg border border-amber/30 p-3 shadow-2xl backdrop-blur-md w-72"
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span className="label-mono text-[10px] text-amber flex items-center gap-1 font-semibold">
+                  <Gauge className="size-3" /> Time Warp: {speedTierLabel}
+                </span>
+                <span className="font-mono text-xs font-bold text-foreground">{speed}x</span>
+              </div>
+              <input
+                type="range"
+                min="0.1"
+                max="100"
+                step="0.1"
+                value={speed}
+                onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                className="accent-amber w-full h-1.5 bg-muted rounded-lg cursor-pointer"
+              />
+              <div className="flex justify-between text-[9px] text-muted-foreground font-mono">
+                <span>0.1x (Freeze)</span>
+                <span>1x (Earth)</span>
+                <span>20x (Warp)</span>
+                <span>100x (Hyper)</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* HUD Quick Tools Panel */}
         <div className="panel-glass flex flex-wrap items-center gap-1.5 rounded-lg border border-border p-1.5 shadow-xl backdrop-blur-md">
           {/* Pause / Resume */}
@@ -485,8 +624,20 @@ export function Experience() {
             {isPaused ? <Play className="size-3.5 fill-current" /> : <Pause className="size-3.5 fill-current" />}
           </Button>
 
-          {/* Speed Presets */}
+          {/* Time Warp Presets & Slider Trigger */}
           <div className="flex items-center border-l border-r border-border px-1 gap-1">
+            <button
+              onClick={() => setShowSpeedSlider((v) => !v)}
+              className={`label-mono px-2 py-0.5 text-[10px] rounded flex items-center gap-1 transition-colors ${
+                showSpeedSlider || speed >= 20
+                  ? "bg-amber text-amber-950 font-bold shadow-sm"
+                  : "bg-muted/30 text-foreground hover:bg-muted/60"
+              }`}
+              title="Continuous time warp slider"
+            >
+              <Gauge className="size-3" />
+              <span>{speed}x</span>
+            </button>
             {[0.25, 1, 5, 20].map((s) => (
               <button
                 key={s}
@@ -533,6 +684,28 @@ export function Experience() {
             {sound ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
           </Button>
 
+          {/* Laser Distance Ruler */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleRuler}
+            title={isRulerActive ? "Disable Laser Ruler" : "Enable Astronomical Laser Ruler"}
+            className={`size-8 ${isRulerActive ? "bg-amber/25 text-amber border border-amber/40" : "text-muted-foreground"}`}
+          >
+            <Ruler className="size-3.5" />
+          </Button>
+
+          {/* Postcard Creator */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setPostcardOpen(true)}
+            title="Capture Commemorative Postcard"
+            className="size-8 text-muted-foreground hover:text-foreground"
+          >
+            <Camera className="size-3.5" />
+          </Button>
+
           {/* Grand Tour Trigger */}
           <Button
             variant="ghost"
@@ -558,9 +731,89 @@ export function Experience() {
               setSelected(null);
               setCloseUp(false);
             }}
+            onCapturePostcard={() => setPostcardOpen(true)}
           />
         )}
       </AnimatePresence>
+
+      {/* Astronomical Laser Ruler Banner & Measurement Telemetry */}
+      <AnimatePresence>
+        {isRulerActive && (
+          <div className="pointer-events-auto fixed top-20 left-1/2 z-30 -translate-x-1/2 rounded-full border border-amber/40 bg-background/90 px-4 py-1.5 shadow-2xl backdrop-blur-md">
+            <div className="flex items-center gap-3 text-xs">
+              <span className="label-mono flex items-center gap-1.5 text-amber font-semibold">
+                <Ruler className="size-3.5 animate-pulse" />
+                ASTRONOMICAL LASER RULER
+              </span>
+              <span className="text-muted-foreground">
+                {!rulerPoints[0]
+                  ? "Click any celestial body to set Point A"
+                  : !rulerPoints[1]
+                  ? `Point A: ${BY_ID[rulerPoints[0]]?.name || rulerPoints[0]}. Now click second body`
+                  : "Measurement Active"}
+              </span>
+              <button
+                onClick={clearRuler}
+                className="label-mono text-[10px] text-muted-foreground hover:text-foreground underline ml-1"
+              >
+                Reset
+              </button>
+              <button
+                onClick={toggleRuler}
+                className="label-mono text-[10px] text-red-400 hover:text-red-300 ml-1"
+              >
+                Exit
+              </button>
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isRulerActive && rulerDist && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="panel-glass pointer-events-auto fixed top-32 left-1/2 z-30 -translate-x-1/2 w-[min(calc(100vw-32px),460px)] rounded-xl border border-amber/40 p-4 shadow-2xl backdrop-blur-xl"
+          >
+            <div className="flex items-center justify-between text-xs mb-2">
+              <span className="label-mono text-amber">COSMIC DISTANCE TELEMETRY</span>
+              <button onClick={clearRuler} className="label-mono text-muted-foreground hover:text-foreground text-[10px]">
+                Clear [×]
+              </button>
+            </div>
+            <div className="display-title text-xl text-foreground">
+              {rulerDist.bodyAName} ↔ {rulerDist.bodyBName}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div className="border border-border p-2 rounded bg-muted/10">
+                <span className="label-mono text-[9px] block text-muted-foreground">Astronomical Units</span>
+                <span className="text-foreground font-mono text-sm font-semibold">{rulerDist.distanceAU}</span>
+              </div>
+              <div className="border border-border p-2 rounded bg-muted/10">
+                <span className="label-mono text-[9px] block text-muted-foreground">Absolute Metric</span>
+                <span className="text-foreground font-mono text-sm font-semibold">{rulerDist.distanceKm}</span>
+              </div>
+              <div className="border border-border p-2 rounded bg-muted/10">
+                <span className="label-mono text-[9px] block text-muted-foreground">Light Travel Time (c)</span>
+                <span className="text-amber font-mono text-xs font-semibold">{rulerDist.lightTime}</span>
+              </div>
+              <div className="border border-border p-2 rounded bg-muted/10">
+                <span className="label-mono text-[9px] block text-muted-foreground">Voyager 1 Flight Duration</span>
+                <span className="text-sky-400 font-mono text-xs font-semibold">{rulerDist.voyagerTime}</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Postcard Creator Modal */}
+      <PostcardModal
+        isOpen={postcardOpen}
+        onClose={() => setPostcardOpen(false)}
+        bodyId={selected}
+      />
 
       {/* Grand Tour Guidance Overlay */}
       <AnimatePresence>

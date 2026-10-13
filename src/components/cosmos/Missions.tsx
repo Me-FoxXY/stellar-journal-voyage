@@ -30,12 +30,23 @@ function progressFor(id: string, discovered: string[]) {
   }
 }
 
+const ACTION_MISSIONS = new Set([
+  "habitable-world",
+  "launch-probe",
+  "catch-meteor",
+  "slingshot-master",
+  "measure-cosmos",
+  "warp-speed",
+  "cosmic-postcard",
+  "eclipse-observer",
+]);
+
 export function Missions({ onClose }: { onClose: () => void }) {
   const { discovered, missions, completeMission } = useCosmos();
 
   useEffect(() => {
     MISSIONS.forEach((m) => {
-      if (missions.includes(m.id) || m.id === "habitable-world") return;
+      if (missions.includes(m.id) || ACTION_MISSIONS.has(m.id)) return;
       if (progressFor(m.id, discovered) >= m.target) completeMission(m.id, m.xp);
     });
   }, [discovered, missions, completeMission]);
@@ -50,7 +61,11 @@ export function Missions({ onClose }: { onClose: () => void }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {MISSIONS.map((m) => {
           const done = missions.includes(m.id);
-          const raw = m.id === "habitable-world" ? (done ? 1 : 0) : progressFor(m.id, discovered);
+          const raw = ACTION_MISSIONS.has(m.id)
+            ? done
+              ? 1
+              : 0
+            : progressFor(m.id, discovered);
           const ratio = done ? 1 : Math.min(1, raw / m.target);
           return (
             <div

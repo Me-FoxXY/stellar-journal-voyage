@@ -1,13 +1,29 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
 import { ringTexture } from "@/lib/textures";
 
-/** A view-dependent atmospheric rim; one lightweight pass, no post-processing. */
-export function Atmosphere({ size, color }: { size: number; color: string }) {
-  const uniforms = useMemo(() => ({ tint: { value: new THREE.Color(color) } }), [color]);
+/** A view-dependent atmospheric rim; one lightweight pass, no expensive post-processing. */
+export function Atmosphere({
+  size,
+  color,
+  segments = 48,
+}: {
+  size: number;
+  color: string;
+  segments?: number;
+}) {
+  const uniforms = useMemo(
+    () => ({
+      tint: { value: new THREE.Color(color) },
+      sunset: { value: new THREE.Color("#ffaa44") },
+    }),
+    [color],
+  );
+
   return (
     <mesh scale={1.055}>
-      <sphereGeometry args={[size, 48, 32]} />
+      <sphereGeometry args={[size, segments, Math.round(segments * 0.66)]} />
       <shaderMaterial
         uniforms={uniforms}
         transparent
@@ -16,7 +32,10 @@ export function Atmosphere({ size, color }: { size: number; color: string }) {
         vertexShader={`
           varying vec3 vNormal;
           varying vec3 vView;
+          varying vec3 vWorldPos;
           void main() {
+            vec4 worldP = modelMatrix * vec4(position, 1.0);
+            vWorldPos = worldP.xyz;
             vec4 p = modelViewMatrix * vec4(position, 1.0);
             vNormal = normalize(normalMatrix * normal);
             vView = normalize(-p.xyz);
@@ -25,11 +44,24 @@ export function Atmosphere({ size, color }: { size: number; color: string }) {
         `}
         fragmentShader={`
           uniform vec3 tint;
+          uniform vec3 sunset;
           varying vec3 vNormal;
           varying vec3 vView;
+          varying vec3 vWorldPos;
           void main() {
-            float rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 3.5);
-            gl_FragColor = vec4(tint, rim * 0.48);
+            vec3 n = normalize(vNormal);
+            vec3 v = normalize(vView);
+            float rim = pow(1.0 - max(dot(n, v), 0.0), 3.4);
+            
+            // Light from the central Sun at (0, 0, 0)
+            vec3 sunDir = normalize(-vWorldPos);
+            float sunFacing = dot(n, sunDir);
+            
+            // Warm sunset rim when viewing grazing angle to the sunlit terminator
+            vec3 col = mix(sunset, tint, clamp(sunFacing * 1.5 + 0.3, 0.0, 1.0));
+            float intensity = rim * (0.35 + 0.35 * clamp(sunFacing + 0.2, 0.0, 1.0));
+            
+            gl_FragColor = vec4(col, intensity);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
           }
@@ -39,11 +71,21 @@ export function Atmosphere({ size, color }: { size: number; color: string }) {
   );
 }
 
-/** RingGeometry's default XY UVs do not represent radial ring bands. */
-export function PlanetRings({ size, color, segments }: { size: number; color: string; segments: number }) {
+/** RingGeometry's default XY UVs do not represent radial ring bands; remapped radially with analytical planet shadow. */
+export function PlanetRings({
+  size,
+  color,
+  segments,
+}: {
+  size: number;
+  color: string;
+  segments: number;
+}) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const inner = size * 1.35;
+  const outer = size * 2.45;
+
   const geometry = useMemo(() => {
-    const inner = size * 1.35;
-    const outer = size * 2.45;
     const geo = new THREE.RingGeometry(inner, outer, segments, 1);
     const position = geo.getAttribute("position");
     const uv = geo.getAttribute("uv");
@@ -52,10 +94,194 @@ export function PlanetRings({ size, color, segments }: { size: number; color: st
       uv.setXY(i, (radius - inner) / (outer - inner), 0.5);
     }
     return geo;
-  }, [size, segments]);
+  }, [inner, outer, segments]);
+
+  const uniforms = useMemo(() => {
+    const tex = ringTexture(color);
+    return {
+      ringMap: { value: tex },
+      ringColor: { value: new THREE.Color(color) },
+      planetRadius: { value: size * 1.02 },
+      sunWorldDir: { value: new THREE.Vector3(1, 0, 0) },
+    };
+  }, [color, size]);
+
+  useFrame(() => {
+    if (meshRef.current) {
+      // Vector from Sun (origin) to the planet in ring local space
+      const worldPos = new THREE.Vector3();
+      meshRef.current.getWorldPosition(worldPos);
+      if (worldPos.lengthSq() > 0.01) {
+        // World Sun direction towards planet
+        const sunDirWorld = worldPos.clone().normalize();
+        // Convert sun direction into ring local orientation
+        const invMatrix = meshRef.current.matrixWorld.clone().invert();
+        const localSunDir = sunDirWorld.transformDirection(invMatrix).normalize();
+        uniforms.sunWorldDir.value.copy(localSunDir);
+      }
+    }
+  });
+
   return (
-    <mesh geometry={geometry} rotation={[-Math.PI / 2.2, 0, 0]}>
-      <meshStandardMaterial map={ringTexture(color)} emissive={color} emissiveMap={ringTexture(color)} emissiveIntensity={0.15} roughness={0.95} transparent side={THREE.DoubleSide} depthWrite={false} opacity={0.9} />
+    <mesh ref={meshRef} geometry={geometry} rotation={[-Math.PI / 2.2, 0, 0]}>
+      <shaderMaterial
+        uniforms={uniforms}
+        transparent
+        side={THREE.DoubleSide}
+        depthWrite={false}
+        vertexShader={`
+          varying vec2 vUv;
+          varying vec3 vLocalPos;
+          void main() {
+            vUv = uv;
+            vLocalPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `}
+        fragmentShader={`
+          uniform sampler2D ringMap;
+          uniform vec3 ringColor;
+          uniform float planetRadius;
+          uniform vec3 sunWorldDir;
+          varying vec2 vUv;
+          varying vec3 vLocalPos;
+
+          void main() {
+            vec4 texColor = texture2D(ringMap, vUv);
+            if (texColor.a < 0.03) discard;
+
+            // Analytical cylinder shadow cast by the planet onto the ring plane
+            // Light comes from -sunWorldDir towards the planet
+            // Ring points behind planet along sunWorldDir are shaded
+            float proj = dot(vLocalPos, sunWorldDir);
+            float distToAxis = length(vLocalPos - sunWorldDir * proj);
+            
+            // If behind the planet and within planet radius
+            float inShadow = (proj > 0.0 && distToAxis < planetRadius) ? 1.0 : 0.0;
+            // Soft shadow penumbra edge
+            float shadowFactor = 1.0;
+            if (proj > 0.0) {
+              shadowFactor = smoothstep(planetRadius * 0.95, planetRadius * 1.08, distToAxis);
+              shadowFactor = mix(0.12, 1.0, shadowFactor); // ambient light in shadow
+            }
+
+            vec3 finalRgb = texColor.rgb * shadowFactor + ringColor * 0.15 * shadowFactor;
+            gl_FragColor = vec4(finalRgb, texColor.a * 0.92);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }
+        `}
+      />
     </mesh>
+  );
+}
+
+/** Erupting magnetic flux prominence loops along the Sun's limb */
+export function SolarProminences({ size }: { size: number }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const loopCount = 4;
+
+  const curves = useMemo(() => {
+    const list = [];
+    for (let i = 0; i < loopCount; i++) {
+      const angle = (i / loopCount) * Math.PI * 2 + 0.4;
+      const r = size * 0.98;
+      const h = size * 1.35;
+      const p0 = new THREE.Vector3(Math.cos(angle - 0.2) * r, Math.sin(angle - 0.2) * r, 0);
+      const p1 = new THREE.Vector3(Math.cos(angle) * h, Math.sin(angle) * h, (Math.random() - 0.5) * size * 0.3);
+      const p2 = new THREE.Vector3(Math.cos(angle + 0.2) * r, Math.sin(angle + 0.2) * r, 0);
+      const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+      list.push(new THREE.TubeGeometry(curve, 24, size * 0.035, 8, false));
+    }
+    return list;
+  }, [size]);
+
+  useFrame((_, delta) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.z += delta * 0.08;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {curves.map((geo, idx) => (
+        <mesh key={idx} geometry={geo}>
+          <meshBasicMaterial
+            color="#ff7711"
+            transparent
+            opacity={0.65}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Relativistic Doppler beaming shader for Sagittarius A* accretion disk */
+export function AccretionDiskShaderMaterial({ texture }: { texture: THREE.Texture }) {
+  const uniforms = useMemo(
+    () => ({
+      diskTex: { value: texture },
+      time: { value: 0 },
+    }),
+    [texture],
+  );
+
+  return (
+    <shaderMaterial
+      uniforms={uniforms}
+      transparent
+      depthWrite={false}
+      blending={THREE.AdditiveBlending}
+      side={THREE.DoubleSide}
+      vertexShader={`
+        varying vec2 vUv;
+        varying vec3 vViewPos;
+        varying vec3 vLocalPos;
+        void main() {
+          vUv = uv;
+          vLocalPos = position;
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = mvPos.xyz;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `}
+      fragmentShader={`
+        uniform sampler2D diskTex;
+        uniform float time;
+        varying vec2 vUv;
+        varying vec3 vViewPos;
+        varying vec3 vLocalPos;
+
+        void main() {
+          vec4 sample = texture2D(diskTex, vUv);
+          if (sample.a < 0.01) discard;
+
+          // Relativistic Doppler Beaming approximation:
+          // Rotation is counter-clockwise around local Y.
+          // The side rotating towards the observer's camera view vector is boosted.
+          // Local orbital tangent vector at (x, 0, z): (-z, 0, x) normalized.
+          vec3 tangent = normalize(vec3(-vLocalPos.z, 0.0, vLocalPos.x));
+          vec3 viewDir = normalize(vViewPos);
+          
+          // Project view vector into tangent orientation
+          float doppler = clamp(-tangent.x * 0.65 + 0.5, 0.35, 1.65);
+          
+          // Boosted side is hotter/whiter, receding side is red-shifted and dimmer
+          vec3 col = sample.rgb * doppler;
+          if (doppler > 1.0) {
+            col = mix(col, vec3(1.0, 0.95, 0.85), (doppler - 1.0) * 0.4);
+          } else {
+            col = mix(col, vec3(sample.r * 0.9, sample.g * 0.4, sample.b * 0.2), (1.0 - doppler) * 0.5);
+          }
+
+          gl_FragColor = vec4(col, sample.a * (0.6 + 0.4 * doppler));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `}
+    />
   );
 }

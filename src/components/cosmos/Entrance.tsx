@@ -15,6 +15,15 @@ export function Entrance({ onEnter }: { onEnter: () => void }) {
     const timer = setTimeout(() => setStep((s) => s + 1), 650);
     return () => clearTimeout(timer);
   }, [step, ready]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const fallbackTimer = setTimeout(() => {
+      onEnter();
+    }, reducedMotion ? 200 : 900);
+    return () => clearTimeout(fallbackTimer);
+  }, [leaving, onEnter, reducedMotion]);
+
   return (
     <motion.div
       className="fixed inset-0 overflow-hidden bg-background"

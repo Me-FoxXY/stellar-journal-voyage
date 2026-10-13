@@ -49,7 +49,9 @@ function Slider({
 }
 
 export function WorldBuilder({ onClose }: { onClose: () => void }) {
-  const completeMission = useCosmos((s) => s.completeMission);
+  const registerWorld = useCosmos((s) => s.registerWorld);
+  const [worldName, setWorldName] = useState("Nova Terra");
+  const [registered, setRegistered] = useState(false);
   const [star, setStar] = useState(STARS[1]!);
   const [distance, setDistance] = useState(1);
   const [mass, setMass] = useState(1);
@@ -105,7 +107,10 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
               {STARS.map((s) => (
                 <button
                   key={s.id}
-                  onClick={() => setStar(s)}
+                  onClick={() => {
+                    setStar(s);
+                    setRegistered(false);
+                  }}
                   className={`border px-2 py-4 transition-colors ${
                     star.id === s.id ? "border-primary" : "border-border hover:border-primary/60"
                   }`}
@@ -127,7 +132,10 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             max={5}
             step={0.05}
             unit=" AU"
-            onChange={setDistance}
+            onChange={(v) => {
+              setDistance(v);
+              setRegistered(false);
+            }}
           />
           <Slider
             label="Planet mass"
@@ -136,7 +144,10 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             max={5}
             step={0.1}
             unit=" M⊕"
-            onChange={setMass}
+            onChange={(v) => {
+              setMass(v);
+              setRegistered(false);
+            }}
           />
           <Slider
             label="Atmosphere density"
@@ -145,7 +156,10 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             max={140}
             step={1}
             unit="%"
-            onChange={setAtmosphere}
+            onChange={(v) => {
+              setAtmosphere(v);
+              setRegistered(false);
+            }}
           />
           <Slider
             label="Water coverage"
@@ -154,12 +168,37 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             max={100}
             step={1}
             unit="%"
-            onChange={setWater}
+            onChange={(v) => {
+              setWater(v);
+              setRegistered(false);
+            }}
           />
         </div>
 
         <div>
-          <div className="relative flex h-56 items-center justify-center overflow-hidden border border-border">
+          {/* Custom World Name Input */}
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="world-designation" className="label-mono text-[11px] text-muted-foreground">
+                Exoplanet Designation
+              </label>
+              <span className="text-[10px] font-mono text-primary/70">ARCHIVE CATALOGUE</span>
+            </div>
+            <input
+              id="world-designation"
+              type="text"
+              value={worldName}
+              maxLength={28}
+              onChange={(e) => {
+                setWorldName(e.target.value);
+                setRegistered(false);
+              }}
+              placeholder="e.g. Nova Terra, Kepler-452c, Aurelia"
+              className="w-full bg-secondary/30 border border-border px-3.5 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary transition-colors font-mono rounded"
+            />
+          </div>
+
+          <div className="relative flex h-52 items-center justify-center overflow-hidden border border-border">
             <div
               className="absolute inset-0"
               style={{
@@ -178,40 +217,77 @@ export function WorldBuilder({ onClose }: { onClose: () => void }) {
             />
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-4">
+          <div className="mt-5 grid grid-cols-3 gap-3">
             <div className="border-l border-border pl-3">
-              <div className="label-mono">Surface temp</div>
-              <div className="mt-1 text-sm text-foreground">{result.tempC} °C</div>
+              <div className="label-mono text-[11px]">Surface temp</div>
+              <div className="mt-1 text-sm font-mono text-foreground">{result.tempC} °C</div>
             </div>
             <div className="border-l border-border pl-3">
-              <div className="label-mono">Stellar flux</div>
-              <div className="mt-1 text-sm text-foreground">{result.flux.toFixed(2)} S⊕</div>
+              <div className="label-mono text-[11px]">Stellar flux</div>
+              <div className="mt-1 text-sm font-mono text-foreground">{result.flux.toFixed(2)} S⊕</div>
             </div>
             <div className="border-l border-border pl-3">
-              <div className="label-mono">Gravity</div>
-              <div className="mt-1 text-sm text-foreground">
+              <div className="label-mono text-[11px]">Gravity</div>
+              <div className="mt-1 text-sm font-mono text-foreground">
                 {(mass / Math.pow(mass, 2 / 3)).toFixed(2)} g
               </div>
             </div>
           </div>
 
-          <div className="mt-7">
+          <div className="mt-5">
             <div className="flex items-baseline justify-between">
               <span className="label-mono">Habitability</span>
               <span className="display-title text-3xl text-foreground">{result.score}%</span>
             </div>
-            <div className="mt-3">
+            <div className="mt-2.5">
               <Meter value={result.score / 100} tone={habitable ? "amber" : "violet"} />
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{result.verdict}</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{result.verdict}</p>
           </div>
 
+          {registered && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 p-3 border border-emerald-500/40 bg-emerald-950/25 rounded flex items-center justify-between text-xs font-mono text-emerald-400"
+            >
+              <span>✓ "{worldName.trim() || "Nova Terra"}" archived in Observatory & Journal</span>
+              <span className="text-amber-400 font-bold">+200 XP</span>
+            </motion.div>
+          )}
+
           <button
-            disabled={!habitable}
-            onClick={() => completeMission("habitable-world", 200)}
-            className="label-mono mt-7 w-full border border-primary/50 px-4 py-4 transition-colors enabled:hover:bg-primary/10 enabled:hover:text-foreground disabled:opacity-40"
+            disabled={!habitable || registered}
+            onClick={() => {
+              if (!habitable) return;
+              registerWorld({
+                name: worldName.trim() || "Nova Terra",
+                starType: star.label,
+                starColor: star.color,
+                distance,
+                mass,
+                atmosphere,
+                water,
+                tempC: result.tempC,
+                score: result.score,
+                verdict: result.verdict,
+                surface: result.surface as [string, string],
+              });
+              setRegistered(true);
+            }}
+            className={`label-mono mt-5 w-full border px-4 py-3.5 transition-all text-xs tracking-wider rounded font-mono ${
+              registered
+                ? "border-emerald-500/60 bg-emerald-950/30 text-emerald-300 cursor-default"
+                : habitable
+                  ? "border-primary bg-primary/10 hover:bg-primary/20 text-foreground cursor-pointer shadow-lg shadow-primary/10"
+                  : "border-border text-muted-foreground opacity-45 cursor-not-allowed"
+            }`}
           >
-            {habitable ? "Register world with the observatory" : "Habitability above 70% required"}
+            {registered
+              ? `✓ Registered "${worldName.trim() || "Nova Terra"}" (Adjust parameters to build another)`
+              : habitable
+                ? `Register "${worldName.trim() || "Nova Terra"}" with Observatory (+200 XP)`
+                : "Habitability above 70% required to register"}
           </button>
         </div>
       </div>
