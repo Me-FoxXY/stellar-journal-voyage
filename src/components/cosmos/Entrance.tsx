@@ -38,13 +38,13 @@ export function Entrance({ onEnter }: { onEnter: () => void }) {
           <Orbit className="size-6 text-amber" /> COSMIC OBSERVATORY
         </span>
         <span className="label-mono hidden items-center gap-2 sm:flex">
-          <span className="status-light" /> All systems online
+          <span className="status-light" /> {ready ? "All systems online" : "Calibrating systems..."}
         </span>
       </header>
       <AnimatePresence mode="wait">
         {!ready ? (
           <motion.div key="loading" exit={{ opacity: 0 }}>
-            <LoadingScreen step={step} />
+            <LoadingScreen step={step} bare />
           </motion.div>
         ) : (
           <motion.div
@@ -88,7 +88,9 @@ export function Entrance({ onEnter }: { onEnter: () => void }) {
           <span className="label-mono flex items-center justify-end gap-2">
             <Radio className="size-3 text-amber" /> Observatory uplink
           </span>
-          <p className="mt-2 text-xs text-muted-foreground">Seeing conditions: excellent</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {ready ? "Seeing conditions: excellent" : "Signal acquired · Sol"}
+          </p>
         </div>
       </footer>
     </motion.div>

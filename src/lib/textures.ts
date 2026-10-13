@@ -199,3 +199,128 @@ export function glowTexture(inner = "#ffffff", outer = "#ff9a3c"): THREE.CanvasT
   cache.set(key, tex);
   return tex;
 }
+
+/** Accretion disk texture for black holes (512x256 2D polar mapping with relativistic Doppler effect & turbulence). */
+export function accretionDiskTexture(): THREE.CanvasTexture {
+  const key = "accretion:disk:v2";
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const w = 512;
+  const h = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+
+  for (let y = 0; y < h; y++) {
+    const radiusNorm = y / h; // 0 = inner horizon edge, 1 = outer edge
+    for (let x = 0; x < w; x++) {
+      const angleNorm = x / w; // 0..1 around the circumference
+
+      // Relativistic Doppler beaming: approaching side is brighter and hotter
+      const doppler = 0.65 + 0.35 * Math.sin(angleNorm * Math.PI * 2);
+
+      // Procedural turbulent spiral filaments
+      const noise = fbm(angleNorm * 6 + radiusNorm * 3, radiusNorm * 4, 17, 4);
+
+      // Radial profile
+      let r = 0, g = 0, b = 0, alpha = 0;
+
+      if (radiusNorm < 0.12) {
+        // Inner edge: sharp cut-off near the event horizon with ultra-hot white-blue photon ring
+        const t = radiusNorm / 0.12;
+        r = 255;
+        g = Math.round(235 * t + 255 * (1 - t));
+        b = Math.round(180 * t + 255 * (1 - t));
+        alpha = Math.round(255 * Math.pow(t, 0.4) * doppler);
+      } else if (radiusNorm < 0.45) {
+        // Main incandescent plasma flow: brilliant gold into fiery amber with turbulent streaks
+        const t = (radiusNorm - 0.12) / 0.33;
+        const streak = 0.8 + 0.35 * (noise - 0.5);
+        r = Math.round(255 * streak);
+        g = Math.round((200 * (1 - t) + 110 * t) * streak);
+        b = Math.round((90 * (1 - t) + 20 * t) * streak);
+        alpha = Math.round(240 * (1 - t * 0.25) * doppler);
+      } else {
+        // Outer cooler accretion dust: fading from deep vermilion/orange to smoky dark transparent
+        const t = (radiusNorm - 0.45) / 0.55;
+        const fade = Math.pow(1 - t, 1.8);
+        const streak = 0.85 + 0.3 * (noise - 0.5);
+        r = Math.round((210 * (1 - t) + 120 * t) * streak);
+        g = Math.round((95 * (1 - t) + 25 * t) * streak);
+        b = Math.round((20 * (1 - t) + 5 * t) * streak);
+        alpha = Math.round(200 * fade * streak);
+      }
+
+      const idx = (y * w + x) * 4;
+      img.data[idx] = Math.min(255, Math.max(0, r));
+      img.data[idx + 1] = Math.min(255, Math.max(0, g));
+      img.data[idx + 2] = Math.min(255, Math.max(0, b));
+      img.data[idx + 3] = Math.min(255, Math.max(0, alpha));
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
+  cache.set(key, tex);
+  return tex;
+}
+
+/** Soft, feathered volumetric texture for comet dust and ion tails. */
+export function cometTailTexture(
+  headColor = [180, 240, 255],
+  tailColor = [60, 160, 240],
+): THREE.CanvasTexture {
+  const key = `comet:tail:${headColor.join("-")}:${tailColor.join("-")}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+
+  const w = 256;
+  const h = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+
+  const [hr = 180, hg = 240, hb = 255] = headColor;
+  const [tr = 60, tg = 160, tb = 240] = tailColor;
+
+  for (let y = 0; y < h; y++) {
+    // Distance from center along Y: -1 at top, 0 at center, +1 at bottom
+    const ny = (y / (h - 1) - 0.5) * 2;
+    // Gaussian profile across width (soft feathered edges, zero at top/bottom)
+    const crossProfile = Math.max(0, 1 - ny * ny);
+    const crossSoft = Math.pow(crossProfile, 2.5);
+
+    for (let x = 0; x < w; x++) {
+      const nx = x / (w - 1); // 0 at nucleus, 1 at tail tip
+      // Exponential decay along length: bright near nucleus, tapering smoothly to zero
+      const lengthFade = Math.pow(1 - nx, 1.8) * Math.exp(-nx * 1.5);
+
+      const r = Math.round(hr * (1 - nx) + tr * nx);
+      const g = Math.round(hg * (1 - nx) + tg * nx);
+      const b = Math.round(hb * (1 - nx) + tb * nx);
+      const alpha = Math.round(255 * crossSoft * lengthFade);
+
+      const idx = (y * w + x) * 4;
+      img.data[idx] = r;
+      img.data[idx + 1] = g;
+      img.data[idx + 2] = b;
+      img.data[idx + 3] = alpha;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  cache.set(key, tex);
+  return tex;
+}
+

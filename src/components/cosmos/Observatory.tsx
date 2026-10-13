@@ -3,7 +3,7 @@ import { MISSIONS, RANKS, rankFor, useCosmos } from "@/store/cosmos";
 import { Meter, Panel } from "./ui";
 
 export function Observatory({ onClose }: { onClose: () => void }) {
-  const { discovered, missions, xp, sound, toggleSound, reset } = useCosmos();
+  const { discovered, missions, xp, sound, toggleSound, reset, stardust } = useCosmos();
   const rank = rankFor(xp);
 
   return (
@@ -26,11 +26,12 @@ export function Observatory({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-4">
+          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
               ["Objects", `${discovered.length}/${TOTAL_CATALOGUE}`],
               ["Missions", `${missions.length}/${MISSIONS.length}`],
               ["Rank", `${rank.level}/${RANKS.length}`],
+              ["Stardust", `${stardust} pieces`],
             ].map(([l, v]) => (
               <div key={l} className="border-l border-border pl-3">
                 <div className="label-mono">{l}</div>

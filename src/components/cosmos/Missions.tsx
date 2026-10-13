@@ -17,8 +17,14 @@ function progressFor(id: string, discovered: string[]) {
         : 0;
     case "nebula":
       return discovered.filter((d) => BY_ID[d]?.category === "NEBULAE").length ? 1 : 0;
-    case "neutron-star":
-      return discovered.some((d) => BY_ID[d]?.type.includes("Neutron")) ? 1 : 0;
+    case "halley-comet":
+      return discovered.includes("halley") ? 1 : 0;
+    case "survey-asteroid-belt":
+      return discovered.includes("ceres") ? 1 : 0;
+    case "supermassive-blackhole":
+      return discovered.includes("black-hole") ? 1 : 0;
+    case "catch-meteor":
+      return 0; // handled directly upon capturing shooting star
     default:
       return 0;
   }

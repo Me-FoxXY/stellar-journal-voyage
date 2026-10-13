@@ -25,6 +25,13 @@ export type CelestialBody = {
   emissive?: boolean;
   cloudy?: boolean;
   bands?: boolean;
+  isComet?: boolean;
+  isAsteroid?: boolean;
+  position?: [number, number, number];
+  gravity?: string;
+  orbitalPeriod?: string;
+  composition?: { element: string; pct: number }[];
+  atmosphere?: { gas: string; pct: number }[];
 };
 
 export const BODIES: CelestialBody[] = [
@@ -48,6 +55,13 @@ export const BODIES: CelestialBody[] = [
     spinSpeed: 0.04,
     size: 3.4,
     emissive: true,
+    gravity: "274 m/s²",
+    orbitalPeriod: "230 million years (Galactic)",
+    composition: [
+      { element: "Hydrogen", pct: 73.5 },
+      { element: "Helium", pct: 24.9 },
+      { element: "Oxygen & Heavy Elements", pct: 1.6 },
+    ],
   },
   {
     id: "mercury",
@@ -69,6 +83,12 @@ export const BODIES: CelestialBody[] = [
     orbitSpeed: 0.42,
     spinSpeed: 0.05,
     size: 0.34,
+    gravity: "3.7 m/s²",
+    orbitalPeriod: "88 Earth days",
+    composition: [
+      { element: "Iron Metallic Core", pct: 70 },
+      { element: "Silicate Mantle", pct: 30 },
+    ],
   },
   {
     id: "venus",
@@ -90,6 +110,16 @@ export const BODIES: CelestialBody[] = [
     spinSpeed: 0.02,
     size: 0.58,
     cloudy: true,
+    gravity: "8.87 m/s²",
+    orbitalPeriod: "225 Earth days",
+    composition: [
+      { element: "Silicate Rock & Crust", pct: 68 },
+      { element: "Iron-Nickel Core", pct: 32 },
+    ],
+    atmosphere: [
+      { gas: "Carbon Dioxide (CO2)", pct: 96.5 },
+      { gas: "Nitrogen (N2)", pct: 3.5 },
+    ],
   },
   {
     id: "earth",
@@ -111,6 +141,20 @@ export const BODIES: CelestialBody[] = [
     spinSpeed: 0.35,
     size: 0.62,
     cloudy: true,
+    gravity: "9.81 m/s²",
+    orbitalPeriod: "365.25 days",
+    composition: [
+      { element: "Iron", pct: 32.1 },
+      { element: "Oxygen", pct: 30.1 },
+      { element: "Silicon", pct: 15.1 },
+      { element: "Magnesium", pct: 13.9 },
+    ],
+    atmosphere: [
+      { gas: "Nitrogen (N2)", pct: 78.08 },
+      { gas: "Oxygen (O2)", pct: 20.95 },
+      { gas: "Argon (Ar)", pct: 0.93 },
+      { gas: "Carbon Dioxide", pct: 0.04 },
+    ],
   },
   {
     id: "moon",
@@ -132,6 +176,14 @@ export const BODIES: CelestialBody[] = [
     orbitRadius: 1.35,
     orbitSpeed: 1.6,
     spinSpeed: 0.06,
+    gravity: "1.62 m/s²",
+    orbitalPeriod: "27.3 Earth days",
+    composition: [
+      { element: "Oxygen", pct: 43 },
+      { element: "Silicon", pct: 21 },
+      { element: "Iron", pct: 13 },
+      { element: "Calcium & Aluminum", pct: 16 },
+    ],
   },
   {
     id: "mars",
@@ -152,6 +204,75 @@ export const BODIES: CelestialBody[] = [
     orbitSpeed: 0.17,
     spinSpeed: 0.32,
     size: 0.44,
+    gravity: "3.72 m/s²",
+    orbitalPeriod: "687 Earth days",
+    composition: [
+      { element: "Iron Oxide Silicates", pct: 75 },
+      { element: "Nickel-Iron Core", pct: 25 },
+    ],
+    atmosphere: [
+      { gas: "Carbon Dioxide (CO2)", pct: 95.3 },
+      { gas: "Nitrogen (N2)", pct: 2.6 },
+      { gas: "Argon (Ar)", pct: 1.9 },
+    ],
+  },
+  {
+    id: "ceres",
+    name: "Ceres",
+    type: "Dwarf Planet / Asteroid",
+    category: "PLANETS",
+    parent: "Sun",
+    description:
+      "The largest object in the asteroid belt, containing bright sodium carbonate salt deposits in Occator Crater.",
+    radiusKm: 473,
+    temperature: "−105 °C average",
+    distance: "2.77 AU",
+    discovery: "Giuseppe Piazzi, 1801",
+    fact: "Ceres accounts for roughly 25% of the total mass of the entire main asteroid belt.",
+    unlock: "Survey the asteroid belt",
+    color: "#a39b91",
+    accent: "#e8eff5",
+    orbitRadius: 18.2,
+    orbitSpeed: 0.13,
+    spinSpeed: 0.22,
+    size: 0.24,
+    isAsteroid: true,
+    gravity: "0.28 m/s²",
+    orbitalPeriod: "4.6 Earth years",
+    composition: [
+      { element: "Water Ice & Clay", pct: 50 },
+      { element: "Rocky Silicates", pct: 40 },
+      { element: "Carbonates", pct: 10 },
+    ],
+  },
+  {
+    id: "halley",
+    name: "Halley's Comet (1P)",
+    type: "Periodic Comet",
+    category: "EXTREME",
+    parent: "Sun",
+    description:
+      "The most famous periodic comet in history, sporting a glowing ion tail and coma as solar radiation vaporises its volatile ices.",
+    radiusKm: 11,
+    temperature: "−200 °C to 70 °C",
+    distance: "0.59 to 35.1 AU (Eccentric)",
+    discovery: "Orbit computed by Edmond Halley, 1705",
+    fact: "Halley returns to Earth's skies every 75–76 years. Next perihelion will occur in mid-2061.",
+    unlock: "Spot the comet passing near the inner planets",
+    color: "#a8e8f8",
+    accent: "#50f0c0",
+    orbitRadius: 13.8,
+    orbitSpeed: 0.34,
+    spinSpeed: 0.15,
+    size: 0.22,
+    isComet: true,
+    gravity: "0.002 m/s²",
+    orbitalPeriod: "75.3 Earth years",
+    composition: [
+      { element: "Water Ice", pct: 70 },
+      { element: "Carbon Monoxide", pct: 15 },
+      { element: "Silicate Dust", pct: 15 },
+    ],
   },
   {
     id: "jupiter",
@@ -173,6 +294,17 @@ export const BODIES: CelestialBody[] = [
     spinSpeed: 0.7,
     size: 1.5,
     bands: true,
+    gravity: "24.79 m/s²",
+    orbitalPeriod: "11.86 Earth years",
+    composition: [
+      { element: "Metallic Hydrogen", pct: 70 },
+      { element: "Liquid Hydrogen & Helium", pct: 25 },
+      { element: "Dense Rocky Core", pct: 5 },
+    ],
+    atmosphere: [
+      { gas: "Hydrogen (H2)", pct: 89.8 },
+      { gas: "Helium (He)", pct: 10.2 },
+    ],
   },
   {
     id: "io",
@@ -194,6 +326,12 @@ export const BODIES: CelestialBody[] = [
     orbitRadius: 2.2,
     orbitSpeed: 1.4,
     spinSpeed: 0.1,
+    gravity: "1.79 m/s²",
+    orbitalPeriod: "1.77 Earth days",
+    composition: [
+      { element: "Silicate Rock & Sulfur", pct: 80 },
+      { element: "Iron Core", pct: 20 },
+    ],
   },
   {
     id: "europa",
@@ -214,6 +352,13 @@ export const BODIES: CelestialBody[] = [
     orbitRadius: 3,
     orbitSpeed: 1,
     spinSpeed: 0.08,
+    gravity: "1.31 m/s²",
+    orbitalPeriod: "3.55 Earth days",
+    composition: [
+      { element: "Subsurface Ocean & Ice Shell", pct: 50 },
+      { element: "Silicate Mantle", pct: 40 },
+      { element: "Metallic Core", pct: 10 },
+    ],
   },
   {
     id: "saturn",
@@ -236,6 +381,17 @@ export const BODIES: CelestialBody[] = [
     size: 1.25,
     rings: true,
     bands: true,
+    gravity: "10.44 m/s²",
+    orbitalPeriod: "29.45 Earth years",
+    composition: [
+      { element: "Molecular Hydrogen", pct: 75 },
+      { element: "Liquid Metallic Hydrogen", pct: 20 },
+      { element: "Silicate/Ice Core", pct: 5 },
+    ],
+    atmosphere: [
+      { gas: "Hydrogen (H2)", pct: 96.3 },
+      { gas: "Helium (He)", pct: 3.25 },
+    ],
   },
   {
     id: "titan",
@@ -256,6 +412,16 @@ export const BODIES: CelestialBody[] = [
     orbitRadius: 2.6,
     orbitSpeed: 1.1,
     spinSpeed: 0.07,
+    gravity: "1.35 m/s²",
+    orbitalPeriod: "15.9 Earth days",
+    composition: [
+      { element: "Water Ice", pct: 50 },
+      { element: "Silicate Rock", pct: 50 },
+    ],
+    atmosphere: [
+      { gas: "Nitrogen (N2)", pct: 94.2 },
+      { gas: "Methane (CH4)", pct: 5.65 },
+    ],
   },
   {
     id: "uranus",
@@ -276,6 +442,18 @@ export const BODIES: CelestialBody[] = [
     orbitSpeed: 0.04,
     spinSpeed: 0.45,
     size: 0.85,
+    gravity: "8.69 m/s²",
+    orbitalPeriod: "84 Earth years",
+    composition: [
+      { element: "Water, Methane & Ammonia Ices", pct: 70 },
+      { element: "Rocky Core", pct: 20 },
+      { element: "Hydrogen/Helium Envelope", pct: 10 },
+    ],
+    atmosphere: [
+      { gas: "Hydrogen (H2)", pct: 83 },
+      { gas: "Helium (He)", pct: 15 },
+      { gas: "Methane (CH4)", pct: 2 },
+    ],
   },
   {
     id: "neptune",
@@ -296,6 +474,50 @@ export const BODIES: CelestialBody[] = [
     orbitSpeed: 0.03,
     spinSpeed: 0.44,
     size: 0.82,
+    gravity: "11.15 m/s²",
+    orbitalPeriod: "164.8 Earth years",
+    composition: [
+      { element: "Water, Methane & Ammonia Ices", pct: 70 },
+      { element: "Silicate & Iron Core", pct: 20 },
+      { element: "Hydrogen & Helium Gas", pct: 10 },
+    ],
+    atmosphere: [
+      { gas: "Hydrogen (H2)", pct: 80 },
+      { gas: "Helium (He)", pct: 19 },
+      { gas: "Methane (CH4)", pct: 1.5 },
+    ],
+  },
+  {
+    id: "pluto",
+    name: "Pluto",
+    type: "Kuiper Belt Dwarf Planet",
+    category: "PLANETS",
+    parent: "Sun",
+    description:
+      "A frozen frontier world of nitrogen-ice glaciers, water-ice mountains, and the heart-shaped Tombaugh Regio.",
+    radiusKm: 1188,
+    temperature: "−230 °C",
+    distance: "39.5 AU",
+    discovery: "Clyde Tombaugh, 1930",
+    fact: "Pluto and its large moon Charon form a binary system, mutually tidally locked to one another.",
+    unlock: "Journey to the Kuiper Belt",
+    color: "#c9a382",
+    accent: "#e0d0c0",
+    orbitRadius: 47,
+    orbitSpeed: 0.024,
+    spinSpeed: 0.12,
+    size: 0.28,
+    gravity: "0.62 m/s²",
+    orbitalPeriod: "248 Earth years",
+    composition: [
+      { element: "Rocky Core", pct: 70 },
+      { element: "Water Ice Mantle", pct: 30 },
+    ],
+    atmosphere: [
+      { gas: "Nitrogen (N2)", pct: 99 },
+      { gas: "Methane (CH4)", pct: 0.5 },
+      { gas: "Carbon Monoxide", pct: 0.5 },
+    ],
   },
   {
     id: "betelgeuse",
@@ -311,6 +533,9 @@ export const BODIES: CelestialBody[] = [
     unlock: "Complete the mission: Find a Red Giant",
     color: "#ff6a3d",
     accent: "#8c2d10",
+    position: [-130, 42, -140],
+    size: 5.2,
+    emissive: true,
   },
   {
     id: "sirius",
@@ -327,6 +552,9 @@ export const BODIES: CelestialBody[] = [
     unlock: "Reach rank Star Seeker",
     color: "#cfe4ff",
     accent: "#6d93d1",
+    position: [110, -38, -120],
+    size: 2.8,
+    emissive: true,
   },
   {
     id: "andromeda",
@@ -342,10 +570,12 @@ export const BODIES: CelestialBody[] = [
     unlock: "Explore the Cosmic Map",
     color: "#b7c8ff",
     accent: "#5a6bb0",
+    position: [20, 85, -240],
+    size: 22,
   },
   {
     id: "orion-nebula",
-    name: "Orion Nebula",
+    name: "Orion Nebula (M42)",
     type: "Emission Nebula",
     category: "NEBULAE",
     description: "A stellar nursery where more than a thousand young stars are forming.",
@@ -357,10 +587,12 @@ export const BODIES: CelestialBody[] = [
     unlock: "Complete the mission: Find a Nebula",
     color: "#ff9ec4",
     accent: "#6b3aa0",
+    position: [-80, -45, -160],
+    size: 14,
   },
   {
     id: "crab-nebula",
-    name: "Crab Nebula",
+    name: "Crab Nebula (M1)",
     type: "Supernova Remnant",
     category: "NEBULAE",
     description: "The expanding wreckage of a star that exploded and was recorded in 1054 CE.",
@@ -372,6 +604,8 @@ export const BODIES: CelestialBody[] = [
     unlock: "Run the Stellar Life Simulator to supernova",
     color: "#8fd7ff",
     accent: "#c25bff",
+    position: [120, 50, -150],
+    size: 10,
   },
   {
     id: "pulsar",
@@ -388,6 +622,9 @@ export const BODIES: CelestialBody[] = [
     unlock: "Simulate a high-mass stellar death",
     color: "#a8f0ff",
     accent: "#2e6fa0",
+    position: [115, 48, -145],
+    size: 1.4,
+    emissive: true,
   },
   {
     id: "black-hole",
@@ -403,6 +640,8 @@ export const BODIES: CelestialBody[] = [
     unlock: "Enter the Black Hole experience",
     color: "#ffb347",
     accent: "#1b1230",
+    position: [0, 8, -130],
+    size: 4.0,
   },
 ];
 
@@ -415,10 +654,23 @@ export const SYSTEM_IDS = [
   "venus",
   "earth",
   "mars",
+  "ceres",
+  "halley",
   "jupiter",
   "saturn",
   "uranus",
   "neptune",
+  "pluto",
+];
+
+export const DEEP_SKY_IDS = [
+  "betelgeuse",
+  "sirius",
+  "black-hole",
+  "orion-nebula",
+  "crab-nebula",
+  "pulsar",
+  "andromeda",
 ];
 
 export const MOONS_OF: Record<string, string[]> = {
@@ -428,3 +680,96 @@ export const MOONS_OF: Record<string, string[]> = {
 };
 
 export const TOTAL_CATALOGUE = 300;
+
+export type Constellation = {
+  id: string;
+  name: string;
+  label: string;
+  stars: [number, number, number][];
+  connections: [number, number][];
+};
+
+export const CONSTELLATIONS: Constellation[] = [
+  {
+    id: "orion",
+    name: "Orion",
+    label: "ORION",
+    stars: [
+      [-75, 45, -160],   // Betelgeuse (left shoulder)
+      [-48, 40, -165],   // Bellatrix (right shoulder)
+      [-65, 10, -162],   // Alnitak (belt 1)
+      [-60, 11, -163],   // Alnilam (belt 2)
+      [-55, 12, -164],   // Mintaka (belt 3)
+      [-70, -28, -160],  // Saiph (left knee)
+      [-45, -30, -166],  // Rigel (right foot)
+    ],
+    connections: [
+      [0, 2],
+      [1, 4],
+      [2, 3],
+      [3, 4],
+      [2, 5],
+      [4, 6],
+      [0, 1],
+    ],
+  },
+  {
+    id: "ursa-major",
+    name: "Ursa Major",
+    label: "URSA MAJOR",
+    stars: [
+      [20, 95, -150],
+      [32, 90, -152],
+      [42, 85, -154],
+      [54, 80, -155],
+      [50, 70, -156],
+      [64, 72, -157],
+      [66, 82, -156],
+    ],
+    connections: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 3],
+    ],
+  },
+  {
+    id: "cassiopeia",
+    name: "Cassiopeia",
+    label: "CASSIOPEIA",
+    stars: [
+      [-95, 85, -140],
+      [-82, 80, -145],
+      [-72, 88, -142],
+      [-58, 83, -146],
+      [-46, 87, -144],
+    ],
+    connections: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ],
+  },
+  {
+    id: "cygnus",
+    name: "Cygnus",
+    label: "CYGNUS",
+    stars: [
+      [80, 25, -170],
+      [82, 5, -172],
+      [84, -20, -174],
+      [60, 8, -168],
+      [104, 2, -176],
+    ],
+    connections: [
+      [0, 1],
+      [1, 2],
+      [3, 1],
+      [1, 4],
+    ],
+  },
+];
