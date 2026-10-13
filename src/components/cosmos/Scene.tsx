@@ -344,7 +344,7 @@ type BodyHandlers = {
 function bodyTexture(b: CelestialBody, tier: number) {
   const resolution = tier > 0.6 ? 512 : 256;
   if (b.id === "earth")
-    return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3, water: 0.49, size: resolution });
+    return surfaceTexture({ style: "terran", base: b.color, accent: b.accent, seed: 3, water: 0.55, size: resolution });
   if (b.bands)
     return surfaceTexture({ style: "gas", base: b.color, accent: b.accent, seed: b.id.length, size: resolution, storm: b.id === "jupiter" });
   if (b.id === "europa" || b.id === "uranus" || b.id === "neptune" || b.id === "pluto")
@@ -674,7 +674,7 @@ function Body({
   const size = body.size ?? 0.4;
   const isActive = hovered === body.id || selected === body.id;
 
-  const segments = tier > 0.6 ? (isActive ? 48 : 32) : 24;
+  const segments = isActive ? 48 : tier > 0.6 ? 32 : 24;
 
   useFrame((_, rawDelta) => {
     const d = Math.min(rawDelta, 0.05);
@@ -1378,7 +1378,7 @@ export function UniverseScene({
       {/* Solar System Bodies */}
       {solarPlanets.map((p) => (
         <group key={p.id}>
-          {showOrbits && <OrbitPath radius={p.orbitRadius ?? 0} active={selectedId === p.id} />}
+          {showOrbits && !closeUp && <OrbitPath radius={p.orbitRadius ?? 0} active={selectedId === p.id} />}
           <Body
             body={p}
             registry={registry.current}

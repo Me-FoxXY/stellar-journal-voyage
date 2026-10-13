@@ -7,7 +7,7 @@ export function Atmosphere({ size, color }: { size: number; color: string }) {
   const uniforms = useMemo(() => ({ tint: { value: new THREE.Color(color) } }), [color]);
   return (
     <mesh scale={1.055}>
-      <sphereGeometry args={[size, 24, 16]} />
+      <sphereGeometry args={[size, 48, 32]} />
       <shaderMaterial
         uniforms={uniforms}
         transparent
@@ -55,7 +55,7 @@ export function PlanetRings({ size, color, segments }: { size: number; color: st
   }, [size, segments]);
   return (
     <mesh geometry={geometry} rotation={[-Math.PI / 2.2, 0, 0]}>
-      <meshStandardMaterial map={ringTexture(color)} color={color} roughness={0.95} transparent side={THREE.DoubleSide} depthWrite={false} opacity={0.9} />
+      <meshStandardMaterial map={ringTexture(color)} emissive={color} emissiveMap={ringTexture(color)} emissiveIntensity={0.15} roughness={0.95} transparent side={THREE.DoubleSide} depthWrite={false} opacity={0.9} />
     </mesh>
   );
 }
