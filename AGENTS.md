@@ -1,3 +1,5 @@
 - Keep entrance artwork and calibration presentation shared through LoadingScreen so initial loading and observatory entry stay visually consistent.
 - Keep planetary rim shaders and radial ring geometry in SolarEffects; isolated effects avoid expensive full-screen post-processing.
 - Solar rendering uses a downward-only adaptive quality tier for pixel ratio, texture resolution, mesh detail, and asteroid count to preserve interaction on slower devices.
+- Make changes on a feature or fix branch and open a pull request targeting main. Do not commit or push directly to main, and do not merge a pull request unless the user requests it.
+- Record AI-assisted development with actual requests, changes, commits, and validation. Do not invent transcripts, benchmarks, or claims that every dependency or asset was AI-generated.

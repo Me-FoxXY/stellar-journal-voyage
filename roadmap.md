@@ -15,5 +15,10 @@
 - [x] Prepare Nitro/Vercel builds, GitHub CI, and detailed project documentation.
 - [x] Keep the shared loading artwork visible until base maps, shaders, and the first scene frames are ready.
 - [x] Replace floating constellation spheres and HTML labels with a subtle celestial-sphere overlay.
+- [x] Remove decorative Sun flare tubes that resembled overlapping rings.
+- [x] Record the vibe-coding process and adopt branches with pull requests.
+- [ ] Add a visible return-to-overview control and dismissible first-visit controls hint.
+- [ ] Add a calm exploration preference and improve small-object picking.
+- [ ] Explore short discovery trails, planet comparisons, and journal favorites (see docs/EXPERIENCE_IDEAS.md).
 - [ ] Benchmark frame rate and loading on physical desktop and phone hardware.
 - [ ] Add additional catalogue objects and deeper stellar-life experiences.

@@ -49,7 +49,8 @@ Earth adds an independently moving cloud layer and a shader-masked night map.
 Atmospheric lighting uses world-space normals consistently with the Sun direction.
 Rocky surfaces receive small-scale relief. Saturn's rings use radial texture
 coordinates, fine density bands, and an analytical shadow instead of a shadow map.
-The Sun uses an animated granular surface with optional prominence geometry.
+The Sun uses an animated granular surface and a soft halo. Decorative tube-shaped
+prominences were removed because their overlapping arcs looked like planetary rings.
 
 Orbit tracks use narrow shader ribbons, periodic marks, and a wake that follows
 the body's orbital phase. Moon tracks are centered on their host planets. The

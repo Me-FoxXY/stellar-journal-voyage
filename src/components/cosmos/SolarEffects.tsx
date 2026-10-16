@@ -231,53 +231,6 @@ export function SolarSurface() {
   );
 }
 
-/** Erupting magnetic flux prominence loops along the Sun's limb */
-export function SolarProminences({ size }: { size: number }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const loopCount = 4;
-
-  const curves = useMemo(() => {
-    const list = [];
-    for (let i = 0; i < loopCount; i++) {
-      const angle = (i / loopCount) * Math.PI * 2 + 0.4;
-      const r = size * 0.98;
-      const h = size * 1.35;
-      const p0 = new THREE.Vector3(Math.cos(angle - 0.2) * r, Math.sin(angle - 0.2) * r, 0);
-      const p1 = new THREE.Vector3(
-        Math.cos(angle) * h,
-        Math.sin(angle) * h,
-        (Math.random() - 0.5) * size * 0.3,
-      );
-      const p2 = new THREE.Vector3(Math.cos(angle + 0.2) * r, Math.sin(angle + 0.2) * r, 0);
-      const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
-      list.push(new THREE.TubeGeometry(curve, 24, size * 0.035, 8, false));
-    }
-    return list;
-  }, [size]);
-
-  useFrame((_, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.z += delta * 0.08;
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      {curves.map((geo, idx) => (
-        <mesh key={idx} geometry={geo}>
-          <meshBasicMaterial
-            color="#ff7711"
-            transparent
-            opacity={0.65}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
 /** Relativistic Doppler beaming shader for Sagittarius A* accretion disk */
 export function AccretionDiskShaderMaterial({ texture }: { texture: THREE.Texture }) {
   const uniforms = useMemo(
