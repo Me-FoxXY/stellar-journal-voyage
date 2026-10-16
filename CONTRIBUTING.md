@@ -34,6 +34,18 @@ media. GitHub Actions runs the automated checks on branches and pull requests.
 These are repository conventions. Branch protection must be configured separately
 in GitHub settings if enforcement is wanted.
 
+## Documentation changes
+
+Keep the root README focused on the product, visual examples, and engineering
+highlights. Put setup and deployment instructions in the
+[development guide](docs/DEVELOPMENT.md), decisions and tradeoffs in the
+[case study](docs/CASE_STUDY.md), and proposed features in the
+[roadmap](docs/ROADMAP.md). Archived design input belongs under `docs/archive/`.
+
+For documentation-only changes, check formatting, relative links, image paths,
+and consistency with the actual source. Record runtime checks as not applicable
+when application code is unchanged; do not mark checks as run if they were not.
+
 ## Keeping the vibe-coding record useful
 
 Summarize the human request and AI-assisted work in the PR. Link changed files,

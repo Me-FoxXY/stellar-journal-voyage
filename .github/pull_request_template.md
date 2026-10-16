@@ -12,8 +12,9 @@
 
 <!-- Include screenshots for visual changes and describe any unverified behavior. -->
 
-## Vibe-coding record
+## Implementation notes
 
-<!-- Summarize human direction, AI-assisted implementation, and review corrections.
-Link relevant evidence; disclose new third-party assets and update attribution.
-Never invent prompts, test results, or an AI-only origin for third-party work. -->
+<!-- Explain relevant tradeoffs, limitations, or AI-assisted work and review.
+Link evidence where useful. Disclose new assets and preserve attribution.
+For documentation-only work, mark runtime checks as not applicable and record
+formatting, links, and preview checks instead. -->

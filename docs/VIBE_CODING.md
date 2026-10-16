@@ -1,74 +1,62 @@
-# Vibe-coding development record
+# AI-assisted development record
 
-## Project statement
+Cosmic Observatory is developed through vibe coding: human product direction,
+AI-assisted implementation, and repeated technical and visual review. This record
+connects that process to inspectable changes.
 
-Cosmic Observatory is developed through vibe coding: the creator describes the
-experience, explores the result, and reports what feels wrong; an AI coding agent
-implements changes, investigates failures, and runs technical and browser checks.
-The creator supplies direction and acceptance decisions. AI assistance is part of
-the implementation and iteration, not just the initial concept.
+## Roles
 
-This record makes that workflow inspectable. It is not an independent audit of
-every historical line. Git commits alone cannot establish how code was authored,
-and the complete original chat history is not bundled here. The original brief,
-specific request excerpts, implementation diffs, screenshots, and PR discussions
-provide evidence readers can examine together.
+| Contribution              | Responsibility                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Product direction         | The creator defines the experience, requests improvements, and evaluates the running application.         |
+| Implementation assistance | AI coding tools inspect source, implement changes, investigate failures, and help maintain documentation. |
+| Validation                | Automated checks cover selected regressions; browser review checks appearance and interactions.           |
+| Review and release        | Changes go through branches and pull requests; the creator decides when to merge and publish.             |
 
-“Vibe-coded” describes the application development process. React, Three.js,
-other dependencies, and attributed planet maps are existing third-party work.
-It does not mean every library, image, or underlying algorithm was created by AI.
+## Selected iterations
 
-## Human direction and visible iterations
+| Iteration                   | Result                                                                                                                                         | Evidence                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visual and rendering update | Local WebP planet maps, Earth lighting layers, Saturn rings, orbit ribbons, and Vercel preparation.                                            | [Commit 778ca7a](https://github.com/Me-FoxXY/stellar-journal-voyage/commit/778ca7a62c65dc7bf38fd7380c938b6ae1dca9f2), [build notes](BUILD_NOTES.md).      |
+| Loading and sky correction  | A readiness boundary for texture/shader preparation and initial frames; subtle constellations and stable star positions across graphics tiers. | [Readiness gate](../src/lib/scene-readiness.ts), [constellation layer](../src/components/cosmos/ConstellationSky.tsx), [tests](../tests/cosmos.test.mjs). |
+| Mouse-control correction    | Empty HUD areas pass input to the canvas; camera flights yield to user controls.                                                               | [Experience](../src/components/cosmos/Experience.tsx), [camera rig](../src/components/cosmos/Scene.tsx).                                                  |
+| Sun visual correction       | Removed decorative prominence tubes whose overlapping arcs resembled rings.                                                                    | [PR #1](https://github.com/Me-FoxXY/stellar-journal-voyage/pull/1), [Sun screenshot](images/sun.jpg).                                                     |
+| Portfolio presentation      | Reorganized the repository around the product, engineering decisions, and a clear development guide.                                           | [Case study](CASE_STUDY.md), [documentation index](README.md), branch and PR history.                                                                     |
 
-The excerpts below are actual creator requests from the development conversation.
-Implementation descriptions are retrospective summaries, not fabricated agent
-transcripts. The first three iterations were published together in
-[commit 778ca7a](https://github.com/Me-FoxXY/stellar-journal-voyage/commit/778ca7a62c65dc7bf38fd7380c938b6ae1dca9f2).
+<details>
+<summary>Original request excerpts</summary>
 
-| Human request excerpt                                                 | AI-assisted iteration                                                                                                                              | Inspectable evidence                                                                                                                                                                                    |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| “i need to make this orbits and planets as a visually enhanced”       | Added local WebP surfaces, Earth lighting layers, Saturn rings, orbit ribbons, and deployment preparation.                                         | [Solar effects](../src/components/cosmos/SolarEffects.tsx), [orbit tracks](../src/components/cosmos/OrbitalTrack.tsx), [asset notice](../public/textures/ATTRIBUTION.md), [build notes](BUILD_NOTES.md) |
-| “after the loading screen there is an delay with showing the planets” | Kept loading artwork through texture preparation, shader warm-up, and two drawable frames; refined constellations and stabilized background stars. | [Readiness gate](../src/lib/scene-readiness.ts), [constellation layer](../src/components/cosmos/ConstellationSky.tsx), [regression tests](../tests/cosmos.test.mjs)                                     |
-| “now the mouse actions are not seem to be working”                    | Found a full-screen HUD intercepting pointer input; restored canvas input and stopped camera flights from overwriting user navigation.             | [HUD and entry](../src/components/cosmos/Experience.tsx), [camera rig](../src/components/cosmos/Scene.tsx), [build notes](BUILD_NOTES.md)                                                               |
-| “the sun is having two orbits”                                        | Removed decorative prominence tubes whose arcs resembled rings; retained the solar surface and soft glow.                                          | [PR #1](https://github.com/Me-FoxXY/stellar-journal-voyage/pull/1); [solar effects](../src/components/cosmos/SolarEffects.tsx)                                                                          |
-| “next time onwards we will be taking as branch and adding PR's”       | Adopted feature branches, PR descriptions, and a reviewable record of future iterations.                                                           | [Contributing](../CONTRIBUTING.md), [PR template](../.github/pull_request_template.md), repository PR history                                                                                           |
+The following excerpts come from the development conversation. The iteration
+summaries above are retrospective descriptions, rather than a full chat export.
 
-The original [creative brief](PROJECT_BRIEF.md) is a design artifact. Its aspirational
-features are not all implemented. [Experience ideas](EXPERIENCE_IDEAS.md) are proposals,
-and [the roadmap](../roadmap.md) separates shipped work from future work.
+- “i need to make this orbits and planets as a visually enhanced”
+- “after the loading screen there is an delay with showing the planets”
+- “now the mouse actions are not seem to be working”
+- “the sun is having two orbits”
+- “next time onwards we will be taking as branch and adding PR's”
 
-## Visual evidence
+</details>
 
-These repository screenshots capture the implemented visual direction. They are
-not frame-rate benchmarks or proof that all interactions work on every device.
+## Evidence and scope
 
-- [Solar system overview](images/solar-system.jpg)
-- [Earth inspection](images/earth.jpg)
-- [Saturn inspection](images/saturn.jpg)
-- [Narrow viewport](images/mobile.jpg)
-- [Sun after removing ring-like flares](images/sun.jpg)
+The [original brief](archive/PROJECT_BRIEF.md) preserves design input. The
+[case study](CASE_STUDY.md) explains decisions and tradeoffs, the
+[build notes](BUILD_NOTES.md) record technical observations, and the
+[gallery](README.md#gallery) shows the implemented visual direction.
+Planned work stays separate in the [roadmap](ROADMAP.md).
 
-## Reproduce the checks
+The [CI workflow](../.github/workflows/ci.yml) ties automated results to commits.
+The [development guide](DEVELOPMENT.md) lists reproducible checks. Screenshots and
+browser observations supplement those checks; they are not hardware benchmarks.
 
-With Node.js 24 installed:
+This is a documented development process, not an independent audit of every
+historical line. Third-party dependencies and the attributed Solar System Scope
+maps retain their own authorship. See [asset attribution](../public/textures/ATTRIBUTION.md).
 
-```sh
-npm ci
-npm test
-npm run typecheck
-npm run build:vercel
-npm run verify:vercel
-```
+## Maintaining the record
 
-The [CI workflow](../.github/workflows/ci.yml) runs these checks. Its linked runs
-and PR checks establish results for specific commits. Local outcomes described
-in build notes are separate from hosted CI results. There is no claimed
-physical-device performance benchmark or independent AI-authorship certification.
-
-## How future iterations are recorded
-
-Each PR should preserve the human problem, AI-assisted implementation, corrections
-after review, actual validation, and remaining limitations. Link screenshots when
-appearance changes. Keep exact prompts only when available; otherwise label the
-text as a summary. Preserve the Git history rather than replacing it with a
-manufactured narrative or synthetic chat transcript.
+For meaningful changes, preserve the human problem, implementation, review
+corrections, actual validation, and limitations in the PR. Add concise entries
+here when they explain the project's evolution. Link real commits, screenshots,
+and checks, and label request summaries as summaries when an exact prompt is
+not available. See [Contributing](../CONTRIBUTING.md).
