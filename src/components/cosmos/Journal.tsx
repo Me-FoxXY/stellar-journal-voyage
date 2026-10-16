@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { BODIES, TOTAL_CATALOGUE, type Category } from "@/data/celestial";
 import { useCosmos } from "@/store/cosmos";
 import { Meter, Panel } from "./ui";
@@ -22,7 +23,10 @@ export function Journal({
   onClose: () => void;
   onTravel: (id: string) => void;
 }) {
-  const { discovered, customWorlds } = useCosmos();
+  const { discovered, customWorlds } = useCosmos(
+    useShallow((s) => ({ discovered: s.discovered, customWorlds: s.customWorlds })),
+  );
+  const catalogueCount = BODIES.filter((body) => discovered.includes(body.id)).length;
   const [cat, setCat] = useState<Category | "ALL" | "CUSTOM WORLDS">("ALL");
   const list = BODIES.filter((b) => cat === "ALL" || b.category === cat);
   const worlds = customWorlds ?? [];
@@ -30,12 +34,12 @@ export function Journal({
   return (
     <Panel
       title="Cosmic Journal"
-      subtitle={`${discovered.length} of ${TOTAL_CATALOGUE} celestial bodies catalogued${worlds.length > 0 ? ` · ${worlds.length} custom ${worlds.length === 1 ? "world" : "worlds"} logged` : ""}`}
+      subtitle={`${catalogueCount} of ${TOTAL_CATALOGUE} celestial bodies catalogued${worlds.length > 0 ? ` · ${worlds.length} custom ${worlds.length === 1 ? "world" : "worlds"} logged` : ""}`}
       onClose={onClose}
       wide
     >
       <div className="mb-6">
-        <Meter value={discovered.length / TOTAL_CATALOGUE} />
+        <Meter value={catalogueCount / TOTAL_CATALOGUE} />
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -61,9 +65,12 @@ export function Journal({
               <div className="mx-auto h-12 w-12 rounded-full border border-primary/40 flex items-center justify-center text-primary mb-3 text-xl">
                 ✦
               </div>
-              <div className="font-mono text-sm text-foreground">No Custom Worlds Registered Yet</div>
+              <div className="font-mono text-sm text-foreground">
+                No Custom Worlds Registered Yet
+              </div>
               <p className="mt-2 text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-                Synthesize and calibrate viable exoplanets in the World Builder simulator. Reach above 70% habitability to archive your discoveries here with the observatory!
+                Synthesize and calibrate viable exoplanets in the World Builder simulator. Reach
+                above 70% habitability to archive your discoveries here with the observatory!
               </p>
             </div>
           ) : (
@@ -86,7 +93,9 @@ export function Journal({
                 </div>
                 <div className="mt-3 text-sm text-foreground font-semibold flex items-center justify-between w-full">
                   <span className="font-mono tracking-wider">{w.name.toUpperCase()}</span>
-                  <span className="label-mono text-[10px] text-muted-foreground">{w.createdAt}</span>
+                  <span className="label-mono text-[10px] text-muted-foreground">
+                    {w.createdAt}
+                  </span>
                 </div>
                 <div className="label-mono mt-1 text-[11px] text-primary/80">
                   Host: {w.starType} · Orbit: {w.distance} AU · Temp: {w.tempC} °C

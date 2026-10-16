@@ -378,6 +378,32 @@ export const useCosmos = create<State>()(
           customWorlds: [],
         }),
     }),
-    { name: "cosmic-observatory" },
+    {
+      name: "cosmic-observatory",
+      // Keep flight telemetry and transient overlays out of browser storage.
+      partialize: (state) => ({
+        discovered: state.discovered,
+        missions: state.missions,
+        xp: state.xp,
+        sound: state.sound,
+        speed: state.speed,
+        showConstellations: state.showConstellations,
+        showOrbits: state.showOrbits,
+        stardust: state.stardust,
+        customWorlds: state.customWorlds,
+      }),
+      // Older saves included active flights; never restore stale sessions.
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted as Partial<State>),
+        pending: null,
+        isPaused: false,
+        activeProbe: null,
+        activeSlingshot: null,
+        activeEclipse: null,
+        isRulerActive: false,
+        rulerPoints: [null, null],
+      }),
+    },
   ),
 );

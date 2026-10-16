@@ -1,1059 +1,160 @@
-# Stellar Journal Voyage
+# Cosmic Observatory
 
-Build: Cosmic Observatory — An Immersive 3D Universe
+### Stellar Journal Voyage — an immersive 3D astronomy experience
 
-Create a premium, highly immersive 3D interactive astronomy experience called Cosmic Observatory.
+A browser-based observatory built through an iterative, AI-assisted coding workflow.
+Explore a living solar system, investigate worlds, collect discoveries, and experiment
+with your own planetary systems.
 
-This should NOT feel like a normal educational website, dashboard, or collection of cards.
+![Solar system overview](docs/images/solar-system.jpg)
 
-The goal is to make the user feel like they have entered a futuristic observatory and are physically exploring the universe.
+## Explore the observatory
 
-The experience should combine:
+- **Interactive solar system:** orbit, zoom, and inspect planets and natural satellites.
+- **Detailed worlds:** locally hosted planetary maps, atmospheric rims, terrain relief,
+  Earth cloud cover and night-side lights, and Saturn's shadowed ice rings.
+- **Orbital navigation:** thin illuminated tracks with moving wakes and selected-orbit
+  emphasis, including moon paths around their host planets.
+- **Destination search:** find objects by name, type, category, or parent with Ctrl/⌘ + K.
+- **Cosmic journal:** record discoveries and archive worlds you create.
+- **World builder:** adjust a star and planet's conditions to explore habitability.
+- **Interactive experiments:** launch probes, try gravity assists, measure distances,
+  and simulate eclipse alignment.
+- **Missions and progression:** earn discovery XP and advance through explorer ranks.
+- **Postcards:** export a composed image of the current 3D view.
+- **Device-aware rendering:** automatic detail reduction plus saved manual graphics modes.
 
-3D space exploration
+![Earth inspection](docs/images/earth.jpg)
 
-Interactive planets and stars
+## Run locally
 
-A solar-system simulator
-
-A cosmic discovery journal
-
-Educational storytelling
-
-Missions and progression
-
-Atmospheric animations
-
-Premium cinematic UI
-
-The overall feeling should be:
-
-“I am inside an observatory at night, and I can explore the universe.”
-
-1. TECHNOLOGY & 3D
-
-Use a modern web stack.
-
-Prioritize:
-
-React
-
-TypeScript
-
-Three.js / React Three Fiber where appropriate
-
-Three.js loaders for textures/models
-
-Framer Motion for UI animation
-
-CSS animations for lightweight effects
-
-WebGL for the main 3D scenes
-
-Use procedural 3D objects whenever possible instead of relying on external copyrighted assets.
-
-The site must remain usable on normal laptops and phones.
-
-Implement performance-conscious 3D:
-
-Instanced stars
-
-Efficient particle systems
-
-Level-of-detail where appropriate
-
-Lazy-load heavy 3D scenes
-
-Reduce particle count on mobile
-
-Respect prefers-reduced-motion
-
-Do NOT make every UI element 3D. The 3D environment should be the focus, while the interface remains readable and elegant.
-
-2. GLOBAL VISUAL STYLE
-
-Create a cinematic deep-space aesthetic.
-
-Color direction:
-
-Near-black space background
-
-Very dark navy
-
-Soft white text
-
-Subtle blue/violet astronomical accents
-
-Occasional warm amber from stars
-
-Avoid excessive neon
-
-The interface should feel:
-
-Premium
-
-Minimal
-
-Scientific
-
-Cinematic
-
-Mysterious
-
-Calm
-
-Futuristic
-
-Avoid:
-
-Generic SaaS layouts
-
-Bright gradients everywhere
-
-Huge rounded cards
-
-Excessive glassmorphism
-
-Cartoon-style planets
-
-Cheap-looking space graphics
-
-Cluttered dashboards
-
-Use subtle glass panels only when they improve readability.
-
-Typography:
-
-Elegant display/serif style for major astronomical headings
-
-Clean modern sans-serif for UI/data
-
-Large typography with generous spacing
-
-3. ENTRY EXPERIENCE
-
-When the website loads, do not immediately show a conventional webpage.
-
-Create an immersive opening scene.
-
-The user enters a dark observatory.
-
-Scene
-
-A large circular observatory dome occupies the screen.
-
-Inside:
-
-Telescope silhouette
-
-Large observation window
-
-Stars visible through the dome
-
-Subtle dust particles
-
-Moonlight entering the room
-
-Slowly moving star field
-
-Very subtle volumetric light
-
-The telescope should slowly move as if tracking an object in the sky.
-
-Display:
-
-COSMIC OBSERVATORY
-
-"A living atlas of the universe."
-
-Then:
-
-[ ENTER THE OBSERVATORY ]
-
-When clicked, animate the camera forward through the telescope / observatory window and transition into outer space.
-
-Make this transition cinematic.
-
-4. MAIN 3D UNIVERSE
-
-The main experience is a full-screen interactive 3D universe.
-
-Do NOT make it a flat background with planets pasted on top.
-
-Create a genuine 3D environment.
-
-The camera should be able to:
-
-Orbit
-
-Zoom
-
-Pan
-
-Move between celestial objects
-
-Create thousands of procedurally generated stars at multiple depth layers.
-
-Stars should have:
-
-Different sizes
-
-Different brightness
-
-Different colors
-
-Slight parallax
-
-Occasional twinkling
-
-Add subtle cosmic dust.
-
-Add distant nebula clouds using procedural shaders or lightweight particle effects.
-
-5. SOLAR SYSTEM
-
-The initial location should be the Solar System.
-
-Show:
-
-☀️ Sun
-🌍 Earth
-🌙 Moon
-🔴 Mars
-🟠 Jupiter
-🪐 Saturn
-🔵 Uranus
-🔵 Neptune
-
-Create realistic-ish relative motion rather than static objects.
-
-Planets should:
-
-Rotate slowly
-
-Orbit
-
-Cast subtle light/shadows
-
-Have atmospheric effects where appropriate
-
-Saturn must have visible rings.
-
-Earth should have:
-
-Blue atmosphere
-
-Cloud layer
-
-Night lights if performance allows
-
-The Sun should have animated surface noise and a subtle glowing corona.
-
-6. 3D INTERACTION
-
-Every major celestial body should be clickable.
-
-When the user hovers over a planet:
-
-Slightly increase its glow
-
-Display its name
-
-Show a subtle targeting ring
-
-Change cursor
-
-Example:
-
-EARTH
-
-"Home"
-
-Clicking should smoothly move the camera toward Earth.
-
-Do not instantly teleport.
-
-Use cinematic camera interpolation.
-
-7. OBJECT INSPECTION
-
-When a celestial object is selected, show a compact floating information panel.
-
-Example:
-
-EARTH
-
-Planet · Solar System
-
-Radius
-6,371 km
-
-Temperature
-15°C average
-
-Moons
-1
-
-Then:
-
-[ INVESTIGATE ]
-
-Do not cover the entire screen with the information panel.
-
-The 3D object should remain visible.
-
-8. PLANET CLOSE-UP
-
-When the user investigates a planet, transition into a close-up 3D scene.
-
-For Earth:
-
-Rotate the globe
-
-Animated clouds
-
-Atmosphere
-
-Day/night boundary
-
-City lights on night side
-
-For Mars:
-
-Red terrain texture
-
-Dust atmosphere
-
-Craters
-
-Polar ice
-
-For Jupiter:
-
-Animated cloud bands
-
-Great Red Spot
-
-Subtle atmospheric movement
-
-For Saturn:
-
-Detailed rings
-
-Ring shadows
-
-Multiple moons visible in the distance
-
-Allow:
-
-Rotate
-
-Zoom
-
-Inspect
-
-Return to orbit
-
-9. COSMIC JOURNAL
-
-Create a persistent "Cosmic Journal."
-
-The journal should feel like a beautiful digital field notebook rather than a normal database.
-
-Header:
-
-COSMIC JOURNAL
-
-47 / 300 DISCOVERED
-
-Progress bar.
-
-Categories:
-
-ALL
-STARS
-PLANETS
-MOONS
-GALAXIES
-NEBULAE
-EXTREME
-
-Each discovered object has a visual card.
-
-Example:
-
-TITAN
-
-Moon · Saturn
-
-Discovered
-
-Temperature: −179°C
-
-Interesting Fact:
-Titan has lakes and seas of liquid methane and ethane.
-
-Use high-quality generated/procedural visual representations.
-
-Undiscovered objects should appear as mysterious silhouettes or blurred placeholders.
-
-10. DISCOVERY ANIMATION
-
-When the user discovers a new object, create a cinematic discovery sequence.
-
-The object should:
-
-Glow
-
-Rotate slowly
-
-Emit particles
-
-Become highlighted
-
-Show:
-
-NEW DISCOVERY
-
-TITAN
-
-+100 DISCOVERY XP
-
-Then:
-
-[ ADD TO JOURNAL ]
-
-Make this feel rewarding but sophisticated.
-
-Avoid childish game UI.
-
-11. COSMIC MAP
-
-Create a separate full-screen 3D navigation mode.
-
-The user starts at:
-
-EARTH
-
-Zooming out reveals:
-
-SOLAR SYSTEM
-
-↓
-
-ORION ARM
-
-↓
-
-MILKY WAY
-
-↓
-
-LOCAL GROUP
-
-↓
-
-LARGE-SCALE UNIVERSE
-
-Create a procedural star/galaxy visualization.
-
-Use a deep zoom effect.
-
-The user should feel like they are traveling enormous distances.
-
-Discovered areas should become visually highlighted.
-
-Undiscovered areas should remain dim.
-
-12. SOLAR SYSTEM BUILDER
-
-Create a major interactive section called:
-
-BUILD A WORLD
-
-This is a 3D planetary-system simulator.
-
-Start with:
-
-CHOOSE YOUR STAR
-
-Options:
-
-Red Dwarf
-Orange Dwarf
-Sun-like
-Blue Giant
-
-Show each star as a 3D animated object.
-
-After selecting a star, enter a 3D orbital workspace.
-
-The user can add planets.
-
-Planet types:
-
-Rocky
-Ocean
-Ice
-Gas Giant
-Lava
-
-Allow users to drag planets into different orbital positions.
-
-Display orbital paths.
-
-Planets should visibly orbit the star.
-
-13. PLANET CUSTOMIZATION
-
-When creating a planet, allow the user to adjust:
-
-Distance from star
-Planet size
-Atmosphere
-Water
-Rotation
-Gravity
-Temperature
-
-Use sliders.
-
-Every adjustment should immediately update the 3D planet.
-
-For example:
-
-Increasing water should visibly increase ocean coverage.
-
-Increasing atmosphere should change atmospheric thickness.
-
-Changing temperature should subtly alter the planet's appearance.
-
-14. HABITABILITY ENGINE
-
-Create a dynamic analysis panel.
-
-Show:
-
-HABITABILITY
-
-78%
-
-ORBITAL STABILITY
-
-91%
-
-LIQUID WATER
-
-YES
-
-TEMPERATURE
-
-18°C
-
-ATMOSPHERE
-
-SUITABLE
-
-MAGNETIC FIELD
-
-MODERATE
-
-Then provide an explanation:
-
-"This world has several conditions compatible with life as we know it."
-
-Make the calculations deterministic and explainable.
-
-15. STELLAR LIFE SIMULATOR
-
-Create another major experience:
-
-THE LIFE OF A STAR
-
-Display a large 3D star.
-
-At the bottom, create a timeline:
-
-NEBULA
-→
-PROTOSTAR
-→
-MAIN SEQUENCE
-→
-RED GIANT
-→
-SUPERNOVA
-→
-REMNANT
-
-Dragging the timeline should visually transform the star.
-
-The star should change:
-
-Size
-
-Color
-
-Brightness
-
-Particle emission
-
-Surrounding environment
-
-At the end, branch based on star mass:
-
-Low mass:
-
-RED GIANT → WHITE DWARF
-
-High mass:
-
-RED SUPERGIANT → SUPERNOVA → NEUTRON STAR / BLACK HOLE
-
-Show concise educational information alongside the simulation.
-
-16. BLACK HOLE EXPERIENCE
-
-Create a dedicated immersive black-hole scene.
-
-This should be one of the most visually impressive sections.
-
-The user enters a dark region of space.
-
-Create:
-
-Black hole
-
-Accretion disk
-
-Gravitational lensing effect
-
-Distorted background stars
-
-Orbiting particles
-
-Allow the user to move closer using a distance slider:
-
-10 light-years
-→
-1 light-year
-→
-1 AU
-→
-1 million km
-→
-Event Horizon
-
-As the user approaches:
-
-Background stars distort
-
-Accretion disk becomes larger
-
-Time visualization changes
-
-UI explains gravitational effects
-
-Keep this educational rather than purely decorative.
-
-17. OBSERVATORY MISSIONS
-
-Create missions that encourage exploration.
-
-Example:
-
-TODAY'S MISSION
-
-FIND A RED GIANT
-
-"Locate a red giant and add it to your journal."
-
-Reward:
-
-+100 Discovery XP
-
-Other missions:
-
-DISCOVER 3 MOONS
-
-VISIT JUPITER
-
-FIND A NEBULA
-
-DISCOVER A NEUTRON STAR
-
-EXPLORE 5 GALAXIES
-
-BUILD A HABITABLE WORLD
-
-Create mission completion animations.
-
-18. PLAYER PROGRESSION
-
-Give the user an exploration rank.
-
-Start:
-
-CURIOUS OBSERVER
-
-Then:
-
-STAR SEEKER
-
-COSMIC EXPLORER
-
-STELLAR CARTOGRAPHER
-
-ASTRONOMICAL NAVIGATOR
-
-COSMIC SCIENTIST
-
-Display:
-
-Level
-XP
-Discoveries
-Missions completed
-
-Keep the design sophisticated.
-
-19. PERSONAL OBSERVATORY
-
-Create a personal space where the user can see their progress.
-
-MY OBSERVATORY
-
-Level 12
-
-73 Discoveries
-
-18 Missions
-
-9 Badges
-
-84% Solar System explored
-
-Allow the user to display discovered objects as floating holographic exhibits.
-
-For example:
-
-Miniature planets
-
-Star models
-
-Galaxy models
-
-Mission badges
-
-The room itself should be a subtle 3D environment.
-
-20. 3D HOLOGRAPHIC UI
-
-Where appropriate, use subtle holographic visualization.
-
-For example:
-
-When inspecting Earth, show a floating orbital diagram.
-
-When inspecting Saturn, show moon trajectories.
-
-When inspecting a star, show:
-
-Mass
-Temperature
-Age
-Life stage
-
-Use thin lines and minimal glowing accents.
-
-Do not turn the entire interface into sci-fi HUD clutter.
-
-21. CAMERA SYSTEM
-
-Implement smooth camera transitions throughout the application.
-
-Examples:
-
-Earth → Moon
-Moon → Earth orbit
-Earth → Solar System
-Solar System → Milky Way
-Milky Way → Universe
-
-Camera movement should use easing.
-
-Avoid abrupt jumps.
-
-The transition itself should be part of the experience.
-
-22. MICRO-INTERACTIONS
-
-Add subtle interaction feedback:
-
-Hovering planets
-
-Selection rings
-
-Soft particles
-
-UI fade/slide
-
-Camera movement
-
-Discovery pulses
-
-Progress animations
-
-Button feedback
-
-Loading transitions
-
-Everything should feel responsive and alive.
-
-23. SOUND
-
-Add optional ambient audio.
-
-Default:
-
-Muted.
-
-Provide a sound toggle.
-
-Possible sounds:
-
-Observatory ambience
-
-Telescope movement
-
-Very subtle cosmic ambience
-
-Discovery chimes
-
-UI interaction sounds
-
-Never make sound necessary for understanding the interface.
-
-24. RESPONSIVE DESIGN
-
-Desktop:
-
-Full immersive 3D experience.
-
-Tablet:
-
-Reduced 3D complexity with simplified controls.
-
-Mobile:
-
-Use touch gestures.
-
-Drag to rotate
-
-Pinch to zoom
-
-Tap objects to inspect
-
-Reduce star count and particle effects automatically.
-
-The website must remain beautiful and usable on mobile.
-
-25. NAVIGATION
-
-Use a minimal floating navigation.
-
-Top-left:
-
-COSMIC OBSERVATORY
-
-Top/right:
-
-EXPLORE
-BUILD
-JOURNAL
-MISSIONS
-MY OBSERVATORY
-
-Bottom/right:
-
-Sound
-Settings
-
-The navigation should disappear or become less prominent while the user is deeply exploring the 3D environment.
-
-26. LOADING EXPERIENCE
-
-Because the site contains 3D assets, create a beautiful loading screen.
-
-Show:
-
-LOADING THE OBSERVATORY
-
-with an animated star field.
-
-Progress:
-
-Loading stars...
-Loading planetary systems...
-Calibrating telescope...
-Preparing the universe...
-
-Then:
-
-"Ready."
-
-[ ENTER ]
-
-Do not show a generic browser loading state.
-
-27. DATA
-
-Create structured data for at least:
-
-20 celestial objects.
-
-Include:
-
-Name
-
-Type
-
-Description
-
-Radius
-
-Temperature
-
-Distance
-
-Discovery information
-
-Interesting fact
-
-Category
-
-Image/3D representation
-
-Unlock requirements
-
-Include at least:
-
-Earth
-Moon
-Mars
-Jupiter
-Saturn
-Titan
-Europa
-Io
-Neptune
-Uranus
-Venus
-Mercury
-Sun
-Betelgeuse
-Sirius
-Andromeda Galaxy
-Orion Nebula
-Crab Nebula
-Pulsar
-Black Hole
-
-28. IMPORTANT UX RULE
-
-Do NOT make this a page where the user scrolls through:
-
-Hero
-→ Cards
-→ Cards
-→ Cards
-→ Footer.
-
-The primary experience should be spatial and interactive.
-
-Scrolling can be used for supporting educational sections, but the main product should feel like a digital environment.
-
-Think:
-
-Interactive museum + planetarium + simulation game + scientific field guide.
-
-29. QUALITY BAR
-
-The final result should feel closer to:
-
-A premium interactive museum
-
-A modern planetarium
-
-A cinematic science experience
-
-An experimental digital art installation
-
-and NOT:
-
-A school project
-
-A generic AI-generated landing page
-
-A SaaS dashboard
-
-A template website
-
-Every section should have a reason to exist.
-
-Prioritize depth of interaction over number of sections.
-
-Make the 3D experience the hero.
-
-30. FIRST VERSION PRIORITY
-
-If the full implementation is too large, build the following first and make them excellent:
-
-Immersive Observatory entrance
-
-Interactive 3D Solar System
-
-Clickable planets with smooth camera movement
-
-Cosmic Journal
-
-Planet Builder
-
-Mission system
-
-Responsive controls
-
-After these are stable, add:
-
-Cosmic Map
-
-Stellar Life Simulator
-
-Black Hole experience
-
-Personal Observatory
-
-Do not sacrifice the quality of the core 3D experience just to create more pages.
-
-FINAL DESIGN PRINCIPLE
-
-The user should never feel like they are simply browsing an astronomy website.
-
-They should feel like they are inside a digital observatory with a telescope pointed at the universe.
-
-The emotional progression should be:
-
-Wonder → Curiosity → Exploration → Discovery → Experimentation → Understanding
-
-Build the experience around that progression.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use **Node.js 24** and npm. The included `.nvmrc` selects Node 24 when using nvm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm ci
 npm run dev
 ```
+
+Open the Local URL printed by Vite, usually http://localhost:5173.
+
+| Command                 | Purpose                                                |
+| ----------------------- | ------------------------------------------------------ |
+| `npm run dev`           | Start development with hot reload                      |
+| `npm test`              | Run save-data and graphics-preference regression tests |
+| `npm run typecheck`     | Check TypeScript                                       |
+| `npm run build`         | Produce a local Node server with Nitro                 |
+| `npm start`             | Serve the local production build                       |
+| `npm run build:vercel`  | Generate Vercel Build Output in `.vercel/output`       |
+| `npm run verify:vercel` | Smoke-test built SSR, routing, runtime, and textures   |
+| `npm run lint`          | Run the repository's ESLint configuration              |
+
+No API key, account, database, or environment variable is needed for the current experience.
+Texture preparation is optional: all runtime textures are already committed.
+
+## Controls
+
+| Action             | Desktop                                        | Touch                |
+| ------------------ | ---------------------------------------------- | -------------------- |
+| Orbit              | Drag                                           | One-finger drag      |
+| Zoom               | Scroll                                         | Pinch                |
+| Inspect a world    | Click it or use search                         | Tap it or use search |
+| Pause/resume       | Space, outside text fields and focused buttons | Pause button         |
+| Find a destination | Ctrl/⌘ + K                                     | Search button        |
+| Close / return     | Escape or the close control                    | Close control        |
+
+Open **Display settings** to select Automatic, High, Balanced, or Power Saver.
+
+## Deploy to Vercel
+
+The project uses **TanStack Start + Nitro**, including a Vercel-specific build preset.
+The checked-in `vercel.json` selects the framework, npm install command, and build command.
+
+1. Push this project to your GitHub repository.
+2. In Vercel, choose **Add New → Project** and import that repository.
+3. Set the root directory to the folder containing this `package.json`.
+4. Use **TanStack Start** as the framework and **Node.js 24.x** as the runtime.
+5. Keep `npm ci` for installation and `npm run build:vercel` for the build.
+6. Leave the output-directory override unset so the framework uses the generated Build Output.
+7. Deploy and check entrance, planet inspection, journal persistence, and postcard export.
+
+The current implementation needs no deployment secrets. Each browser stores its own
+journal and preferences; progress does not sync between devices or visitors.
+
+Official references:
+[Vercel's TanStack Start guide](https://vercel.com/docs/frameworks/full-stack/tanstack-start)
+and [TanStack's hosting guide](https://tanstack.com/start/latest/docs/framework/react/guide/hosting).
+
+## Publish on GitHub
+
+The repository includes a GitHub Actions workflow that installs with npm, runs tests and
+type checks, and builds the Vercel output on pushes and pull requests. The workflow uses
+read-only repository permissions.
+
+Generated output, dependencies, local deployment settings, and environment files are ignored.
+Use `git status` and review the files you intend to publish before committing.
+
+Recommended repository description:
+
+> An immersive 3D cosmic observatory built with React, Three.js, and TanStack Start.
+> Explore planets, track discoveries, build worlds, and experiment with orbital motion.
+
+## Architecture
+
+| Area                                        | Files / responsibility                                 |
+| ------------------------------------------- | ------------------------------------------------------ |
+| Entry and navigation                        | `src/components/cosmos/Experience.tsx`, `Entrance.tsx` |
+| Interactive 3D scene                        | `src/components/cosmos/Scene.tsx`                      |
+| Planet atmosphere, rings, Sun, night lights | `src/components/cosmos/SolarEffects.tsx`               |
+| Orbit ribbon shaders                        | `src/components/cosmos/OrbitalTrack.tsx`               |
+| Local map loading and procedural fallbacks  | `src/lib/planet-maps.ts`, `textures.ts`                |
+| Adaptive graphics                           | `src/lib/quality.ts`                                   |
+| Discovery state and browser persistence     | `src/store/cosmos.ts`                                  |
+| Celestial catalogue                         | `src/data/celestial.ts`                                |
+| SSR and deployment                          | `src/server.ts`, `vite.config.ts`, `vercel.json`       |
+
+The stack is React 19, TypeScript, Three.js / React Three Fiber / Drei, TanStack Start,
+Vite, Nitro, Tailwind CSS, Framer Motion, Zustand, Radix UI, and Lucide.
+
+## Performance decisions
+
+- Load the 3D engine after entry and secondary workspaces only when opened.
+- Use 512-pixel WebP maps for overview; selected objects can load 1024-pixel maps on higher tiers.
+- Keep procedural fallback surfaces visible while maps load or if a map cannot load.
+- Add Earth cloud and night layers when inspected, with fewer layers in Power Saver.
+- Use instanced asteroids and layered point-based star fields.
+- Render atmosphere, rings, and orbital effects locally without full-screen bloom.
+- Keep animation telemetry in refs rather than repeatedly writing browser storage.
+- Reuse frame-loop vectors and ruler buffers.
+- Stop the frame loop in hidden tabs.
+- Render postcard captures on demand instead of preserving every drawing buffer.
+
+The Three.js bundle remains the largest download. Bundle size and visual verification are
+recorded in [build notes](docs/BUILD_NOTES.md); no cross-device FPS benchmark is claimed.
+
+## Scientific scope
+
+This is an educational visualization. Planet radii, distances, orbital speeds, lighting,
+and camera travel are adjusted for readability. Orbits are illustrative circles rather
+than current ephemerides. The catalogue includes a broader discovery target, while the
+implemented object data lives in `src/data/celestial.ts`. World-builder scores are an
+explainable toy model, not an assessment of whether real life exists on a planet.
+
+## Assets and attribution
+
+Planet maps are adapted from **Solar System Scope / INOVE**, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are resized and converted
+to WebP. Attribution is also available in Display settings and
+[the asset notice](public/textures/ATTRIBUTION.md).
+
+The optional [texture preparation script](scripts/prepare-textures.py) requires Python
+and Pillow. It downloads the attributed originals and reproduces the two bundled sizes.
+It is not part of the npm build or Vercel deployment.
+
+## How this was built
+
+The process started with a detailed creative brief, then used AI-assisted implementation
+and repeated code, build, and browser checks to refine the experience. The focus was
+preserving an immersive spatial interface while making rendering and navigation practical.
+
+Read the [build notes](docs/BUILD_NOTES.md), [original project brief](docs/PROJECT_BRIEF.md),
+and [roadmap](roadmap.md) for the intended experience, implementation decisions, and next steps.

@@ -3,3 +3,17 @@
 - [x] Verify the entry and panel flows at desktop and narrow widths.
 - [x] Enhance solar surfaces, atmospheres, lighting, and Saturn's rings.
 - [x] Reduce solar rendering cost and verify exploration at wide and narrow sizes.
+- [x] Load the 3D engine and secondary workspaces only when opened.
+- [x] Add searchable destinations, category filters, and a Ctrl/⌘ + K shortcut.
+- [x] Add saved graphics preferences with automatic and power-saving modes.
+- [x] Move probe and flyby telemetry out of persisted state and reuse ruler buffers.
+- [x] Rest the renderer in hidden tabs and render postcard captures on demand.
+- [x] Verify search, object travel, probe completion, postcard capture, and phone layouts.
+- [x] Add locally hosted, attributed WebP planet maps with procedural fallbacks.
+- [x] Enhance atmospheric rims, Earth clouds/night lights, Saturn rings, and the Sun.
+- [x] Add illuminated orbit tracks and moon paths that follow orbital phase.
+- [x] Prepare Nitro/Vercel builds, GitHub CI, and detailed project documentation.
+- [x] Keep the shared loading artwork visible until base maps, shaders, and the first scene frames are ready.
+- [x] Replace floating constellation spheres and HTML labels with a subtle celestial-sphere overlay.
+- [ ] Benchmark frame rate and loading on physical desktop and phone hardware.
+- [ ] Add additional catalogue objects and deeper stellar-life experiences.

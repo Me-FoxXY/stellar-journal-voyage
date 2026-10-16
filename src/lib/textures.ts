@@ -139,7 +139,7 @@ export function surfaceTexture(opts: SurfaceOptions): THREE.CanvasTexture {
           break;
         }
         case "cloud": {
-          const c = Math.pow(Math.max(0, fbm(u * 1.4, v * 1.4, seed + 3, 5) - 0.42) * 2.6, 1.3);
+          const c = Math.pow(Math.max(0, noise(1.4, 5) - 0.42) * 2.6, 1.3);
           col = [255, 255, 255];
           alpha = Math.min(255, c * 255);
           break;
@@ -242,7 +242,10 @@ export function accretionDiskTexture(): THREE.CanvasTexture {
       const noise = fbm(angleNorm * 6 + radiusNorm * 3, radiusNorm * 4, 17, 4);
 
       // Radial profile
-      let r = 0, g = 0, b = 0, alpha = 0;
+      let r = 0,
+        g = 0,
+        b = 0,
+        alpha = 0;
 
       if (radiusNorm < 0.12) {
         // Inner edge: sharp cut-off near the event horizon with ultra-hot white-blue photon ring
@@ -339,4 +342,3 @@ export function cometTailTexture(
   cache.set(key, tex);
   return tex;
 }
-

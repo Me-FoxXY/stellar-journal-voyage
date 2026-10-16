@@ -233,6 +233,72 @@
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(24px);
 }
+.observatory-shell {
+  isolation: isolate;
+}
+.utility-button {
+  background: color-mix(in oklab, var(--background) 86%, transparent);
+  backdrop-filter: blur(12px);
+  min-height: 42px;
+}
+.quality-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.quality-option:hover {
+  background: color-mix(in oklab, var(--secondary) 45%, transparent);
+}
+.quality-option-active {
+  border-color: color-mix(in oklab, var(--amber) 50%, transparent);
+  background: color-mix(in oklab, var(--amber) 5%, transparent);
+}
+.destination-search:focus-within {
+  border-color: var(--primary);
+}
+.cosmos-panel .destination-search input:focus-visible {
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .simulation-controls {
+    right: 16px;
+  }
+  .simulation-controls > .panel-glass {
+    justify-content: center;
+  }
+  .simulation-controls-compact {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .observatory-utilities {
+    top: 100px;
+  }
+  .destination-filter {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
 .cosmos-panel {
   box-shadow: var(--shadow-panel);
   background: color-mix(in oklab, var(--card) 94%, transparent);
@@ -307,6 +373,9 @@
   }
 }
 @media (max-height: 560px) {
+  .entrance-capabilities {
+    display: none;
+  }
   .entrance-title {
     font-size: 48px;
   }

@@ -35,6 +35,7 @@ export function PostcardModal({
 
     // Give one frame for R3F to render cleanly before capturing
     const timer = setTimeout(() => {
+      window.dispatchEvent(new Event("cosmic:capture"));
       const glCanvas = document.querySelector("canvas");
       if (!glCanvas) return;
 
@@ -115,7 +116,7 @@ export function PostcardModal({
 
       // Right header timestamp
       const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 8) + " UTC";
+      const dateStr = now.toISOString().replace("T", " ").slice(0, 19) + " UTC";
       ctx.textAlign = "right";
       ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
       ctx.fillText(dateStr, outWidth - 48, 56);
@@ -143,7 +144,11 @@ export function PostcardModal({
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
       ctx.font = "11px 'Courier New', monospace";
-      ctx.fillText(`RANK LEVEL ${rank.level} · ${xp} EXP · VERIFIED RECORD`, outWidth - 48, outHeight - 64);
+      ctx.fillText(
+        `RANK LEVEL ${rank.level} · ${xp} EXP · VERIFIED RECORD`,
+        outWidth - 48,
+        outHeight - 64,
+      );
       ctx.textAlign = "left";
 
       // Export image
@@ -172,9 +177,7 @@ export function PostcardModal({
     try {
       const res = await fetch(imageUrl);
       const blob = await res.blob();
-      await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob }),
-      ]);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       setCopied(true);
       setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -188,7 +191,7 @@ export function PostcardModal({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -201,10 +204,12 @@ export function PostcardModal({
               <Camera className="size-5 text-amber" />
               <div>
                 <h3 className="text-base font-semibold text-foreground">Cosmic Postcard Creator</h3>
-                <p className="text-xs text-muted-foreground">High-resolution commemorative deep-space capture</p>
+                <p className="text-xs text-muted-foreground">
+                  High-resolution commemorative deep-space capture
+                </p>
               </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={onClose}>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close postcard">
               <X className="size-4" />
             </Button>
           </div>
@@ -238,7 +243,11 @@ export function PostcardModal({
                 disabled={!imageUrl}
                 className="gap-1.5 text-xs"
               >
-                {copied ? <Check className="size-3.5 text-green-400" /> : <Copy className="size-3.5" />}
+                {copied ? (
+                  <Check className="size-3.5 text-green-400" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
                 {copied ? "Copied to Clipboard" : "Copy Image"}
               </Button>
               <Button

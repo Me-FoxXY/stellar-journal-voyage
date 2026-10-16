@@ -21,8 +21,16 @@ export function Panel({
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const element = ref.current;
-    element?.querySelector<HTMLButtonElement>("button")?.focus();
+    (
+      element?.querySelector<HTMLElement>("[data-autofocus]") ??
+      element?.querySelector<HTMLButtonElement>("button")
+    )?.focus();
     const trap = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+        return;
+      }
       if (event.key !== "Tab" || !element) return;
       const items = [
         ...element.querySelectorAll<HTMLElement>(
