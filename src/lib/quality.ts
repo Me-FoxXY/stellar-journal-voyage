@@ -9,7 +9,6 @@ export interface QualityConfig {
   asteroidCount: number;
   meshSegments: number;
   enableSecondaryTail: boolean;
-  enableProminences: boolean;
   label: string;
 }
 
@@ -20,7 +19,6 @@ export const QUALITY_CONFIGS: Record<QualityTier, QualityConfig> = {
     asteroidCount: 320,
     meshSegments: 48,
     enableSecondaryTail: true,
-    enableProminences: true,
     label: "Ultra (Native DPR)",
   },
   1: {
@@ -29,7 +27,6 @@ export const QUALITY_CONFIGS: Record<QualityTier, QualityConfig> = {
     asteroidCount: 220,
     meshSegments: 36,
     enableSecondaryTail: true,
-    enableProminences: true,
     label: "High",
   },
   2: {
@@ -38,7 +35,6 @@ export const QUALITY_CONFIGS: Record<QualityTier, QualityConfig> = {
     asteroidCount: 130,
     meshSegments: 24,
     enableSecondaryTail: false,
-    enableProminences: true,
     label: "Balanced",
   },
   3: {
@@ -47,7 +43,6 @@ export const QUALITY_CONFIGS: Record<QualityTier, QualityConfig> = {
     asteroidCount: 65,
     meshSegments: 16,
     enableSecondaryTail: false,
-    enableProminences: false,
     label: "Power Saver",
   },
 };

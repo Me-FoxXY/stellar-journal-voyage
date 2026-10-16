@@ -24,7 +24,6 @@ import {
   NightLights,
   SolarSurface,
   PlanetRings,
-  SolarProminences,
   AccretionDiskShaderMaterial,
 } from "./SolarEffects";
 import { useQuality, type QualityConfig } from "@/lib/quality";
@@ -520,7 +519,6 @@ function Sun({ registry, onSelect, onHover }: BodyHandlers & { registry: Registr
           opacity={0.75}
         />
       </sprite>
-      {quality.enableProminences && <SolarProminences size={3.4} />}
     </group>
   );
 }

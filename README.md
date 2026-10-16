@@ -2,7 +2,8 @@
 
 ### Stellar Journal Voyage — an immersive 3D astronomy experience
 
-A browser-based observatory built through an iterative, AI-assisted coding workflow.
+A browser-based observatory built through vibe coding: human direction, AI-assisted
+implementation, and repeated visual and technical checks.
 Explore a living solar system, investigate worlds, collect discoveries, and experiment
 with your own planetary systems.
 
@@ -86,6 +87,9 @@ and [TanStack's hosting guide](https://tanstack.com/start/latest/docs/framework/
 
 ## Publish on GitHub
 
+Changes go through a feature or fix branch and a pull request targeting `main`.
+See [contributing](CONTRIBUTING.md) for the workflow and validation checklist.
+
 The repository includes a GitHub Actions workflow that installs with npm, runs tests and
 type checks, and builds the Vercel output on pushes and pull requests. The workflow uses
 read-only repository permissions.
@@ -156,5 +160,8 @@ The process started with a detailed creative brief, then used AI-assisted implem
 and repeated code, build, and browser checks to refine the experience. The focus was
 preserving an immersive spatial interface while making rendering and navigation practical.
 
-Read the [build notes](docs/BUILD_NOTES.md), [original project brief](docs/PROJECT_BRIEF.md),
-and [roadmap](roadmap.md) for the intended experience, implementation decisions, and next steps.
+Read the [vibe-coding record](docs/VIBE_CODING.md) for requests, development evidence,
+and attribution; the [build notes](docs/BUILD_NOTES.md) for implementation decisions;
+and the [experience ideas](docs/EXPERIENCE_IDEAS.md) for the next design directions.
+The [original project brief](docs/PROJECT_BRIEF.md) and [roadmap](roadmap.md) preserve
+the intended experience and track what is actually shipped.
