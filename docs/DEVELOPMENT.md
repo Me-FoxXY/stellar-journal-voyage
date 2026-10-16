@@ -52,7 +52,7 @@ Discoveries and preferences stay in this browser's local storage.
 src/
   routes/                 TanStack Start routes and document shell
   components/cosmos/      3D scene, observatory UI, and discovery tools
-  components/ui/          Shared interface primitives
+  components/ui/          Shared button primitive used by observatory tools
   data/                   Celestial catalogue
   lib/                    Rendering helpers, audio, astronomy, and loading
   store/                  Discovery state and browser persistence

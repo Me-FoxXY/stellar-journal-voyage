@@ -23,19 +23,8 @@ connects that process to inspectable changes.
 | Sun visual correction       | Removed decorative prominence tubes whose overlapping arcs resembled rings.                                                                    | [PR #1](https://github.com/Me-FoxXY/stellar-journal-voyage/pull/1), [Sun screenshot](images/sun.jpg).                                                     |
 | Portfolio presentation      | Reorganized the repository around the product, engineering decisions, and a clear development guide.                                           | [Case study](CASE_STUDY.md), [documentation index](README.md), branch and PR history.                                                                     |
 
-<details>
-<summary>Original request excerpts</summary>
-
-The following excerpts come from the development conversation. The iteration
-summaries above are retrospective descriptions, rather than a full chat export.
-
-- “i need to make this orbits and planets as a visually enhanced”
-- “after the loading screen there is an delay with showing the planets”
-- “now the mouse actions are not seem to be working”
-- “the sun is having two orbits”
-- “next time onwards we will be taking as branch and adding PR's”
-
-</details>
+Read [selected development prompts](PROMPTS.md) for verbatim creator requests,
+the changes they motivated, and links to implementation evidence.
 
 ## Evidence and scope
 
