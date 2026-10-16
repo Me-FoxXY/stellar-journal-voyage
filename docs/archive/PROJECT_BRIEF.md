@@ -1,3 +1,10 @@
+# Original creative brief (archive)
+
+This document preserves the early design input and scaffold notes. It includes
+aspirational features and historical setup guidance; use the current
+[project overview](../../README.md) and [development guide](../DEVELOPMENT.md)
+for implemented behavior and supported commands.
+
 # Stellar Journal Voyage
 
 Build: Cosmic Observatory — An Immersive 3D Universe

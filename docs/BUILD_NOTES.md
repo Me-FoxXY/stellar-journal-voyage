@@ -4,7 +4,7 @@
 
 The initial brief called for a spatial observatory with a cinematic entrance,
 interactive planets, a discovery journal, missions, and a world builder. It is
-preserved in [PROJECT_BRIEF.md](PROJECT_BRIEF.md) as design context; it also includes
+preserved in [the archived brief](archive/PROJECT_BRIEF.md) as design context; it also includes
 ideas that are not yet implemented.
 
 The implementation uses React and TypeScript for the interface and React Three
