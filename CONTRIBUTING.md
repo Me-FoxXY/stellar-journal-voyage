@@ -48,6 +48,10 @@ when application code is unchanged; do not mark checks as run if they were not.
 
 ## Keeping the vibe-coding record useful
 
+Keep a small [selection of prompts](docs/PROMPTS.md) that explains meaningful
+decisions and corrections, paired with outcomes and evidence. Keep the README
+focused on the product; full chat dumps and routine follow-ups do not belong there.
+
 Summarize the human request and AI-assisted work in the PR. Link changed files,
 commits, screenshots, and checks that actually exist. Add meaningful iterations
 to [the development record](docs/VIBE_CODING.md). Label reconstructed request
@@ -55,3 +59,6 @@ summaries as summaries; preserve exact prompts only when available and appropria
 to publish. Do not publish credentials, local machine details, or private chat
 exports. Record limitations and remaining work instead of presenting planned
 features or unmeasured performance as completed results.
+
+Use npm and its lockfile for dependencies. Follow the
+[maintenance guide](docs/MAINTENANCE.md) when adding or removing scaffold code.

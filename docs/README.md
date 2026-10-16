@@ -16,6 +16,11 @@ Choose a starting point based on what you want to learn about Cosmic Observatory
 See [Contributing](../CONTRIBUTING.md) for the branch-and-PR workflow and
 [asset attribution](../public/textures/ATTRIBUTION.md) for planetary map credits.
 
+## Process and maintenance
+
+- [Selected prompts](PROMPTS.md): creator direction paired with implementation results and evidence.
+- [Repository maintenance](MAINTENANCE.md): dependency and source cleanup conventions.
+
 ## Gallery
 
 - [Solar-system overview](images/solar-system.jpg)
